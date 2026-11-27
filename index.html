@@ -392,6 +392,16 @@
       <div id="sleep-status" style="color:#e2e8f0;font-size:18px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,0.85);margin-bottom:14px;background:rgba(15,23,42,0.72);padding:10px 18px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);">Вы легли спать...</div>
       <button type="button" class="secondary-btn" id="btn-wake-up" style="max-width:260px;">🛏 Встать с кровати (Shift / Esc)</button>
     </div>
+    <div id="pointer-overlay" style="display:none;position:fixed;inset:0;background:rgba(10,16,30,0.34);z-index:29;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;backdrop-filter:blur(2px);">
+      <div style="background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.45);border-radius:14px;padding:18px 26px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.45);max-width:360px;">
+        <div style="font-size:17px;font-weight:700;color:#f8fafc;margin-bottom:6px;">🖱 Мышь вышла из окна игры</div>
+        <div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">Кликните в любое место, чтобы безопасно вернуть управление (ничего не сломается)</div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button type="button" class="primary-btn" id="btn-relock-mouse" style="padding:8px 16px;font-size:13px;">▶ Вернуться в игру</button>
+          <button type="button" class="secondary-btn" id="btn-overlay-pause" style="padding:8px 14px;font-size:13px;">⏸ Меню</button>
+        </div>
+      </div>
+    </div>
     <div id="fire-overlay" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at center, rgba(249,115,22,0.0), rgba(234,88,12,0.52));opacity:0;transition:opacity 0.15s ease;z-index:6;"></div>
     <div id="underlava-overlay" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at center, rgba(220,38,38,0.58), rgba(153,27,27,0.88));opacity:0;transition:opacity 0.15s ease;z-index:6;"></div>
     <div id="cursor-item" style="position:fixed;left:0;top:0;width:38px;height:38px;pointer-events:none;z-index:999;display:none;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,0.65));"></div>
@@ -1435,34 +1445,59 @@
         pig: ['Pig_idle1.ogg', 'Pig_idle2.ogg', 'Pig_idle3.ogg'],
         villager: ['Villager_idle1.ogg', 'Villager_idle2.ogg', 'Villager_idle3.ogg']
       };
-      const wikiAudioCache = new Map();
+      const wikiAudioPool = new Map(); // fname -> HTMLAudioElement[]
       const wikiFailedFiles = new Set();
+      let wikiPreloaded = false;
+
+      function getWikiPool(fname) {
+        if (wikiFailedFiles.has(fname)) return null;
+        let pool = wikiAudioPool.get(fname);
+        if (!pool) {
+          pool = [];
+          for (let i = 0; i < 3; i++) {
+            const a = new Audio(WIKI_SOUND_BASE + fname);
+            a.preload = 'auto';
+            a.onerror = () => { wikiFailedFiles.add(fname); };
+            pool.push(a);
+          }
+          wikiAudioPool.set(fname, pool);
+        }
+        return pool;
+      }
+
+      function preloadCoreWikiSounds() {
+        if (wikiPreloaded) return;
+        wikiPreloaded = true;
+        ['grass', 'stone', 'wood', 'sand', 'gravel', 'glass', 'eat', 'water', 'explode', 'fuse', 'thunder'].forEach(k => {
+          const list = WIKI_SOUNDS[k];
+          if (list) list.slice(0, 2).forEach(fn => getWikiPool(fn));
+        });
+      }
 
       function playSound(type, isPlace) {
+        preloadCoreWikiSounds();
         const list = WIKI_SOUNDS[type];
         const distAtten = (typeof isPlace === 'number') ? isPlace : 1.0;
         if (list && list.length > 0 && masterVolume > 0.001) {
           const fname = list[Math.floor(Math.random() * list.length)];
-          if (!wikiFailedFiles.has(fname)) {
-            try {
-              let tmpl = wikiAudioCache.get(fname);
-              if (!tmpl) {
-                tmpl = new Audio(WIKI_SOUND_BASE + fname);
-                tmpl.preload = 'auto';
-                wikiAudioCache.set(fname, tmpl);
-              }
-              const a = tmpl.cloneNode();
-              a.volume = Math.max(0, Math.min(1, masterVolume * distAtten * 0.85));
-              a.playbackRate = (isPlace === true ? 0.80 : 0.94) + Math.random() * 0.14;
-              a.onerror = () => { wikiFailedFiles.add(fname); playSynthSound(type, isPlace); };
-              const p = a.play();
-              if (p && typeof p.catch === 'function') {
-                p.catch(() => { wikiFailedFiles.add(fname); playSynthSound(type, isPlace); });
-              }
-              return;
-            } catch (_) {}
+          const pool = getWikiPool(fname);
+          if (pool) {
+            // Find an already-buffered idle audio element for ZERO-LATENCY instant playback!
+            let ready = pool.find(a => a.readyState >= 2 && (a.paused || a.ended));
+            if (!ready) ready = pool.find(a => a.readyState >= 2);
+            if (ready) {
+              try {
+                ready.currentTime = 0;
+                ready.volume = Math.max(0, Math.min(1, masterVolume * distAtten * 0.85));
+                ready.playbackRate = (isPlace === true ? 0.80 : 0.94) + Math.random() * 0.14;
+                const p = ready.play();
+                if (p && typeof p.catch === 'function') p.catch(() => playSynthSound(type, isPlace));
+                return;
+              } catch (_) {}
+            }
           }
         }
+        // Not buffered yet or unavailable -> play instant 0ms synth instead of waiting on network!
         playSynthSound(type, isPlace);
       }
 
@@ -2394,18 +2429,19 @@
         const list = WIKI_SOUNDS.thunder;
         if (list && list.length > 0 && masterVolume > 0.001) {
           const fname = list[Math.floor(Math.random() * list.length)];
-          if (!wikiFailedFiles.has(fname)) {
-            try {
-              let tmpl = wikiAudioCache.get(fname);
-              if (!tmpl) { tmpl = new Audio(WIKI_SOUND_BASE + fname); tmpl.preload = 'auto'; wikiAudioCache.set(fname, tmpl); }
-              const a = tmpl.cloneNode();
-              a.volume = Math.max(0, Math.min(1, masterVolume * mult * 0.9));
-              a.playbackRate = 0.88 + Math.random() * 0.18;
-              a.onerror = () => { wikiFailedFiles.add(fname); playSynthThunder(mult); };
-              const p = a.play();
-              if (p && typeof p.catch === 'function') p.catch(() => { wikiFailedFiles.add(fname); playSynthThunder(mult); });
-              return;
-            } catch (_) {}
+          const pool = getWikiPool(fname);
+          if (pool) {
+            const ready = pool.find(a => a.readyState >= 2 && (a.paused || a.ended)) || pool.find(a => a.readyState >= 2);
+            if (ready) {
+              try {
+                ready.currentTime = 0;
+                ready.volume = Math.max(0, Math.min(1, masterVolume * mult * 0.9));
+                ready.playbackRate = 0.88 + Math.random() * 0.18;
+                const p = ready.play();
+                if (p && typeof p.catch === 'function') p.catch(() => playSynthThunder(mult));
+                return;
+              } catch (_) {}
+            }
           }
         }
         playSynthThunder(mult);
@@ -6136,6 +6172,7 @@
 
       // Menu Tabs, Pause & Settings Wiring
       function openPauseMenu() {
+        hidePointerOverlay();
         if (document.pointerLockElement) document.exitPointerLock();
         isMining = false;
         document.getElementById('menu-heading').textContent = worldStarted ? '⏸ Пауза — Меню' : '⛏ Майнкрафт — Главное меню';
@@ -6337,7 +6374,54 @@
       }, { passive: true });
 
       let pointerLocked = false, isDragging = false, dragMoved = 0, lastMouseX = 0, lastMouseY = 0;
-      document.addEventListener('pointerlockchange', () => { pointerLocked = document.pointerLockElement === canvas; });
+      const pointerOverlayEl = document.getElementById('pointer-overlay');
+
+      function showPointerOverlay() {
+        if (!worldStarted || isAnyModalOpen() || player.sleeping || player.dead || pointerLocked) return;
+        isMining = false; mineProgress = 0; crackMesh.visible = false;
+        pointerOverlayEl.style.display = 'flex';
+      }
+      function hidePointerOverlay() {
+        pointerOverlayEl.style.display = 'none';
+      }
+      function resumeMouseCapture(e) {
+        if (e) { e.stopPropagation(); e.preventDefault(); }
+        ensureAudio();
+        preloadCoreWikiSounds();
+        hidePointerOverlay();
+        try {
+          if (canvas.requestPointerLock) {
+            const res = canvas.requestPointerLock();
+            if (res && typeof res.catch === 'function') res.catch(() => {});
+          }
+        } catch (_) {}
+      }
+      pointerOverlayEl.addEventListener('mousedown', (e) => {
+        if (e.target.id === 'btn-overlay-pause') return;
+        resumeMouseCapture(e);
+      });
+      document.getElementById('btn-relock-mouse').addEventListener('click', (e) => resumeMouseCapture(e));
+      document.getElementById('btn-overlay-pause').addEventListener('click', (e) => {
+        e.stopPropagation();
+        hidePointerOverlay();
+        openPauseMenu();
+      });
+
+      document.addEventListener('pointerlockchange', () => {
+        const wasLocked = pointerLocked;
+        pointerLocked = document.pointerLockElement === canvas;
+        if (pointerLocked) {
+          hidePointerOverlay();
+        } else {
+          isMining = false; mineProgress = 0; crackMesh.visible = false;
+          if (wasLocked) showPointerOverlay();
+        }
+      });
+      window.addEventListener('blur', () => {
+        Object.keys(keys).forEach(k => { keys[k] = false; });
+        isMining = false; mineProgress = 0; crackMesh.visible = false;
+        showPointerOverlay();
+      });
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       canvas.addEventListener('mousedown', (e) => {
