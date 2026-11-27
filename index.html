@@ -388,6 +388,10 @@
     <div id="underwater-overlay"></div>
     <div id="damage-overlay"></div>
     <div id="lightning-overlay" style="position:fixed;inset:0;pointer-events:none;background:rgba(240,248,255,0.72);opacity:0;transition:opacity 0.12s ease;z-index:7;"></div>
+    <div id="sleep-overlay" style="display:none;position:fixed;inset:0;background:rgba(8,12,28,0.45);z-index:35;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:78px;transition:background 0.25s;">
+      <div id="sleep-status" style="color:#e2e8f0;font-size:18px;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,0.85);margin-bottom:14px;background:rgba(15,23,42,0.72);padding:10px 18px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);">Вы легли спать...</div>
+      <button type="button" class="secondary-btn" id="btn-wake-up" style="max-width:260px;">🛏 Встать с кровати (Shift / Esc)</button>
+    </div>
     <div id="fire-overlay" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at center, rgba(249,115,22,0.0), rgba(234,88,12,0.52));opacity:0;transition:opacity 0.15s ease;z-index:6;"></div>
     <div id="underlava-overlay" style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at center, rgba(220,38,38,0.58), rgba(153,27,27,0.88));opacity:0;transition:opacity 0.15s ease;z-index:6;"></div>
     <div id="cursor-item" style="position:fixed;left:0;top:0;width:38px;height:38px;pointer-events:none;z-index:999;display:none;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,0.65));"></div>
@@ -525,6 +529,11 @@
           <div class="btn-row">
             <button class="secondary-btn" id="btn-resume" style="display:none;">▶ Продолжить игру</button>
             <button class="primary-btn" id="btn-play">Создать мир и играть</button>
+          </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="secondary-btn" id="btn-save-file" style="display:none;">💾 Сохранить мир в файл</button>
+            <button class="secondary-btn" id="btn-load-file">📂 Загрузить мир (.json)</button>
+            <input type="file" id="load-world-input" accept=".json" style="display:none;">
           </div>
         </div>
 
@@ -767,10 +776,10 @@
         [BIRCH_WOOD]:     { id: BIRCH_WOOD,     name: 'Берёза',          tiles: { top: TILES.BIRCH_TOP,     bottom: TILES.BIRCH_TOP,   side: TILES.BIRCH_SIDE },    solid: true,  liquid: false, transparent: false, slab: 0,    gravity: false, breakable: true,  hardness: 1.00, tool: 'axe',     drop: WOOD,           mapColor: '#e2ded5', particle: 0xe2ded5, sound: 'wood' },
         [SPRUCE_WOOD]:    { id: SPRUCE_WOOD,    name: 'Ель',             tiles: { top: TILES.WOOD_TOP,      bottom: TILES.WOOD_TOP,    side: TILES.SPRUCE_SIDE },   solid: true,  liquid: false, transparent: false, slab: 0,    gravity: false, breakable: true,  hardness: 1.00, tool: 'axe',     drop: WOOD,           mapColor: '#452c1b', particle: 0x452c1b, sound: 'wood' },
         [ACACIA_WOOD]:    { id: ACACIA_WOOD,    name: 'Акация',          tiles: { top: TILES.WOOD_TOP,      bottom: TILES.WOOD_TOP,    side: TILES.ACACIA_SIDE },   solid: true,  liquid: false, transparent: false, slab: 0,    gravity: false, breakable: true,  hardness: 1.00, tool: 'axe',     drop: WOOD,           mapColor: '#756f66', particle: 0x756f66, sound: 'wood' },
-        [LEAVES]:         { id: LEAVES,         name: 'Листва дуба',     tiles: { top: TILES.LEAVES,        bottom: TILES.LEAVES,      side: TILES.LEAVES },        solid: true,  liquid: false, transparent: false, slab: 0,    gravity: false, breakable: true,  hardness: 0.22, tool: 'none',    drop: LEAVES,         mapColor: '#2f7a2d', particle: 0x3b8c32, sound: 'grass' },
-        [BIRCH_LEAVES]:   { id: BIRCH_LEAVES,   name: 'Листва берёзы',   tiles: { top: TILES.BIRCH_LEAVES,  bottom: TILES.BIRCH_LEAVES,side: TILES.BIRCH_LEAVES },  solid: true,  liquid: false, transparent: false, slab: 0,    gravity: false, breakable: true,  hardness: 0.22, tool: 'none',    drop: BIRCH_LEAVES,   mapColor: '#5db846', particle: 0x5db846, sound: 'grass' },
-        [SPRUCE_LEAVES]:  { id: SPRUCE_LEAVES,  name: 'Хвоя ели',        tiles: { top: TILES.SPRUCE_LEAVES, bottom: TILES.SPRUCE_LEAVES,side: TILES.SPRUCE_LEAVES },solid: true,  liquid: false, transparent: false, slab: 0,    gravity: false, breakable: true,  hardness: 0.22, tool: 'none',    drop: SPRUCE_LEAVES,  mapColor: '#1f4f32', particle: 0x1f4f32, sound: 'grass' },
-        [ACACIA_LEAVES]:  { id: ACACIA_LEAVES,  name: 'Листва акации',   tiles: { top: TILES.ACACIA_LEAVES, bottom: TILES.ACACIA_LEAVES,side: TILES.ACACIA_LEAVES },solid: true,  liquid: false, transparent: false, slab: 0,    gravity: false, breakable: true,  hardness: 0.22, tool: 'none',    drop: ACACIA_LEAVES,  mapColor: '#7e9134', particle: 0x7e9134, sound: 'grass' },
+        [LEAVES]:         { id: LEAVES,         name: 'Листва дуба',     tiles: { top: TILES.LEAVES,        bottom: TILES.LEAVES,      side: TILES.LEAVES },        solid: true,  liquid: false, transparent: true,  slab: 0,    gravity: false, breakable: true,  hardness: 0.22, tool: 'none',    drop: LEAVES,         mapColor: '#2f7a2d', particle: 0x3b8c32, sound: 'grass' },
+        [BIRCH_LEAVES]:   { id: BIRCH_LEAVES,   name: 'Листва берёзы',   tiles: { top: TILES.BIRCH_LEAVES,  bottom: TILES.BIRCH_LEAVES,side: TILES.BIRCH_LEAVES },  solid: true,  liquid: false, transparent: true,  slab: 0,    gravity: false, breakable: true,  hardness: 0.22, tool: 'none',    drop: BIRCH_LEAVES,   mapColor: '#5db846', particle: 0x5db846, sound: 'grass' },
+        [SPRUCE_LEAVES]:  { id: SPRUCE_LEAVES,  name: 'Хвоя ели',        tiles: { top: TILES.SPRUCE_LEAVES, bottom: TILES.SPRUCE_LEAVES,side: TILES.SPRUCE_LEAVES },solid: true,  liquid: false, transparent: true,  slab: 0,    gravity: false, breakable: true,  hardness: 0.22, tool: 'none',    drop: SPRUCE_LEAVES,  mapColor: '#1f4f32', particle: 0x1f4f32, sound: 'grass' },
+        [ACACIA_LEAVES]:  { id: ACACIA_LEAVES,  name: 'Листва акации',   tiles: { top: TILES.ACACIA_LEAVES, bottom: TILES.ACACIA_LEAVES,side: TILES.ACACIA_LEAVES },solid: true,  liquid: false, transparent: true,  slab: 0,    gravity: false, breakable: true,  hardness: 0.22, tool: 'none',    drop: ACACIA_LEAVES,  mapColor: '#7e9134', particle: 0x7e9134, sound: 'grass' },
         [WATER]:          { id: WATER,          name: 'Вода (жидкость)', tiles: { top: TILES.WATER,         bottom: TILES.WATER,       side: TILES.WATER },         solid: false, liquid: true,  transparent: true,  slab: 0,    gravity: false, breakable: false, hardness: 99,   tool: 'none',    drop: WATER,          mapColor: '#1f78d6', particle: 0x2b8be6, sound: 'water' },
         [SAND]:           { id: SAND,           name: 'Песок',           tiles: { top: TILES.SAND,          bottom: TILES.SAND,        side: TILES.SAND },          solid: true,  liquid: false, transparent: false, slab: 0,    gravity: true,  breakable: true,  hardness: 0.40, tool: 'shovel',  drop: SAND,           mapColor: '#e3d394', particle: 0xe2d08f, sound: 'sand' },
         [GRAVEL]:         { id: GRAVEL,         name: 'Гравий',          tiles: { top: TILES.GRAVEL,        bottom: TILES.GRAVEL,      side: TILES.GRAVEL },        solid: true,  liquid: false, transparent: false, slab: 0,    gravity: true,  breakable: true,  hardness: 0.50, tool: 'shovel',  drop: GRAVEL,         mapColor: '#86827f', particle: 0x848280, sound: 'gravel' },
@@ -1087,23 +1096,28 @@
           }
         });
 
-        // 4 Distinct Leaf Textures
-        drawTile(TILES.LEAVES, (c, ox, oy) => {
-          fillNoise(ox, oy, ['#2f7330', '#3a8c38', '#47a03f', '#255d27', '#52b047']);
-          for (let i = 0; i < 22; i++) { c.fillStyle = '#1b471e'; c.fillRect(ox + Math.floor(rng() * 16), oy + Math.floor(rng() * 16), 1, 1); }
-        });
-        drawTile(TILES.BIRCH_LEAVES, (c, ox, oy) => {
-          fillNoise(ox, oy, ['#52ad3e', '#62bd4c', '#489935', '#70cc58']);
-          for (let i = 0; i < 20; i++) { c.fillStyle = '#337524'; c.fillRect(ox + Math.floor(rng() * 16), oy + Math.floor(rng() * 16), 1, 1); }
-        });
-        drawTile(TILES.SPRUCE_LEAVES, (c, ox, oy) => {
-          fillNoise(ox, oy, ['#1f4f32', '#27613d', '#194028', '#2f7047']);
-          for (let i = 0; i < 22; i++) { c.fillStyle = '#112e1c'; c.fillRect(ox + Math.floor(rng() * 16), oy + Math.floor(rng() * 16), 1, 1); }
-        });
-        drawTile(TILES.ACACIA_LEAVES, (c, ox, oy) => {
-          fillNoise(ox, oy, ['#7d9132', '#8da33b', '#6d8029', '#9ab043']);
-          for (let i = 0; i < 20; i++) { c.fillStyle = '#53611d'; c.fillRect(ox + Math.floor(rng() * 16), oy + Math.floor(rng() * 16), 1, 1); }
-        });
+        // 4 Distinct Fancy Leaf Textures with authentic transparent holes to see through!
+        const drawFancyLeaves = (c, ox, oy, cols, darkCol, holeChance) => {
+          c.clearRect(ox, oy, 16, 16);
+          for (let py = 0; py < 16; py++) {
+            for (let px = 0; px < 16; px++) {
+              // Keep natural leafy clusters with crisp transparent holes between them
+              const edgeBoost = (px === 0 || py === 0 || px === 15 || py === 15) ? 0.06 : 0;
+              if (rng() < (holeChance + edgeBoost)) continue;
+              c.fillStyle = rng() < 0.14 ? darkCol : cols[Math.floor(rng() * cols.length)];
+              c.fillRect(ox + px, oy + py, 1, 1);
+            }
+          }
+          // Add a few clean 2x1 / 1x2 sky-peep holes like classic Minecraft Fancy leaves
+          for (let h = 0; h < 7; h++) {
+            const hx = 1 + Math.floor(rng() * 13), hy = 1 + Math.floor(rng() * 13);
+            c.clearRect(ox + hx, oy + hy, rng() < 0.5 ? 2 : 1, rng() < 0.5 ? 2 : 1);
+          }
+        };
+        drawTile(TILES.LEAVES, (c, ox, oy) => drawFancyLeaves(c, ox, oy, ['#2f7330', '#3a8c38', '#47a03f', '#255d27', '#52b047'], '#1b471e', 0.20));
+        drawTile(TILES.BIRCH_LEAVES, (c, ox, oy) => drawFancyLeaves(c, ox, oy, ['#52ad3e', '#62bd4c', '#489935', '#70cc58'], '#337524', 0.22));
+        drawTile(TILES.SPRUCE_LEAVES, (c, ox, oy) => drawFancyLeaves(c, ox, oy, ['#1f4f32', '#27613d', '#194028', '#2f7047'], '#112e1c', 0.17));
+        drawTile(TILES.ACACIA_LEAVES, (c, ox, oy) => drawFancyLeaves(c, ox, oy, ['#7d9132', '#8da33b', '#6d8029', '#9ab043'], '#53611d', 0.23));
 
         drawTile(TILES.WATER, (c, ox, oy) => {
           const wc = ['#2680dc', '#2d8be8', '#2072c9', '#3b9af2'];
@@ -1410,6 +1424,7 @@
         water: ['Water_splash1.ogg'],
         eat: ['Eat1.ogg', 'Eat2.ogg', 'Eat3.ogg'],
         explode: ['Explosion1.ogg', 'Explosion2.ogg', 'Explosion3.ogg', 'Explosion4.ogg'],
+        thunder: ['Thunder1.ogg', 'Thunder2.ogg', 'Thunder3.ogg'],
         fuse: ['Fuse.ogg'],
         zombie: ['Zombie_idle1.ogg', 'Zombie_idle2.ogg', 'Zombie_idle3.ogg'],
         skeleton: ['Skeleton_idle1.ogg', 'Skeleton_idle2.ogg', 'Skeleton_idle3.ogg'],
@@ -2337,14 +2352,73 @@
       rainLines.frustumCulled = false;
       scene.add(rainLines);
 
-      function playThunderSound() {
+      let rainAudioNode = null, rainGainNode = null, rainFilterNode = null;
+      function updateRainAudio(isRaining, underRoof, paused) {
+        if (!audioCtx || audioCtx.state !== 'running') {
+          if (rainGainNode) rainGainNode.gain.setTargetAtTime(0, audioCtx ? audioCtx.currentTime : 0, 0.1);
+          return;
+        }
+        if (!rainAudioNode && isRaining && !paused) {
+          const len = audioCtx.sampleRate * 2;
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            last = (last + 0.08 * w) / 1.08;
+            d[i] = last * 2.4 + w * 0.18;
+          }
+          rainAudioNode = audioCtx.createBufferSource();
+          rainAudioNode.buffer = buf;
+          rainAudioNode.loop = true;
+          rainFilterNode = audioCtx.createBiquadFilter();
+          rainFilterNode.type = 'lowpass';
+          rainFilterNode.frequency.value = 1400;
+          rainGainNode = audioCtx.createGain();
+          rainGainNode.gain.value = 0;
+          rainAudioNode.connect(rainFilterNode);
+          rainFilterNode.connect(rainGainNode);
+          rainGainNode.connect(audioCtx.destination);
+          rainAudioNode.start();
+        }
+        if (rainGainNode && rainFilterNode) {
+          const targetVol = (isRaining && !paused) ? (underRoof ? 0.032 : (currentWeather === 'thunder' ? 0.16 : 0.11)) * masterVolume : 0;
+          const targetFreq = underRoof ? 380 : (currentWeather === 'thunder' ? 1900 : 1350);
+          rainGainNode.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.25);
+          rainFilterNode.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.25);
+        }
+      }
+
+      function playThunderSound(atten) {
+        const mult = (typeof atten === 'number') ? atten : 1.0;
+        const list = WIKI_SOUNDS.thunder;
+        if (list && list.length > 0 && masterVolume > 0.001) {
+          const fname = list[Math.floor(Math.random() * list.length)];
+          if (!wikiFailedFiles.has(fname)) {
+            try {
+              let tmpl = wikiAudioCache.get(fname);
+              if (!tmpl) { tmpl = new Audio(WIKI_SOUND_BASE + fname); tmpl.preload = 'auto'; wikiAudioCache.set(fname, tmpl); }
+              const a = tmpl.cloneNode();
+              a.volume = Math.max(0, Math.min(1, masterVolume * mult * 0.9));
+              a.playbackRate = 0.88 + Math.random() * 0.18;
+              a.onerror = () => { wikiFailedFiles.add(fname); playSynthThunder(mult); };
+              const p = a.play();
+              if (p && typeof p.catch === 'function') p.catch(() => { wikiFailedFiles.add(fname); playSynthThunder(mult); });
+              return;
+            } catch (_) {}
+          }
+        }
+        playSynthThunder(mult);
+      }
+
+      function playSynthThunder(mult) {
         const ctx = ensureAudio(); if (!ctx) return;
-        const now = ctx.currentTime, dur = 1.6, bufSize = Math.floor(ctx.sampleRate * dur);
+        const now = ctx.currentTime, dur = 2.0, bufSize = Math.floor(ctx.sampleRate * dur);
         const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), d = buf.getChannelData(0);
         for (let i = 0; i < bufSize; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.45));
         const src = ctx.createBufferSource(); src.buffer = buf;
         const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(140, now);
-        const g = ctx.createGain(); g.gain.setValueAtTime(0.45 * masterVolume, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.45 * masterVolume * (mult || 1), now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
         src.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start(now);
       }
 
@@ -2372,7 +2446,9 @@
             playerUnderRoof = true; break;
           }
         }
-        rainLines.visible = (currentWeather === 'rain' || currentWeather === 'thunder') && !playerUnderRoof;
+        const isRainingNow = (currentWeather === 'rain' || currentWeather === 'thunder');
+        rainLines.visible = isRainingNow && !playerUnderRoof;
+        updateRainAudio(isRainingNow, playerUnderRoof, false);
         if (rainLines.visible) {
           const fallSpd = currentWeather === 'thunder' ? 28 : 22;
           const pos = rainGeo.attributes.position.array;
@@ -2400,7 +2476,7 @@
               playThunderSound();
             } else {
               // Deep underground: NO lightning flash visible, only distant muffled rumble!
-              const prevV = masterVolume; masterVolume = prevV * 0.22; playThunderSound(); masterVolume = prevV;
+              playThunderSound(0.22);
             }
           }
         }
@@ -2522,6 +2598,76 @@
       );
       highlightMesh.visible = false;
       scene.add(highlightMesh);
+
+      // Authentic 10-stage pixelated block breaking crack overlay (ONE fixed crack web growing from center to edges!)
+      const crackPixels = [];
+      {
+        const rngC = makeSeededRng(42077);
+        const added = new Set();
+        const pushPx = (x, y, dist, thick) => {
+          const ix = Math.round(x), iy = Math.round(y);
+          if (ix < 0 || ix > 15 || iy < 0 || iy > 15) return;
+          const k = ix + iy * 16;
+          if (!added.has(k)) { added.add(k); crackPixels.push({ x: ix, y: iy, r: dist, thick: !!thick }); }
+        };
+        // Center impact point
+        pushPx(7, 7, 0.0, false); pushPx(8, 8, 0.6, false); pushPx(7, 8, 0.8, true);
+        // 7 fixed main jagged rays radiating outward from center to edges
+        const rayCount = 7;
+        for (let b = 0; b < rayCount; b++) {
+          const baseAng = (b / rayCount) * Math.PI * 2 + (rngC() - 0.5) * 0.35;
+          let px = 7.5, py = 7.5, ang = baseAng;
+          for (let s = 1; s <= 12; s++) {
+            ang += (rngC() - 0.5) * 0.42;
+            px += Math.cos(ang) * 0.88;
+            py += Math.sin(ang) * 0.88;
+            const r = Math.hypot(px - 7.5, py - 7.5);
+            pushPx(px, py, r, false);
+            // Fixed side-fork off this ray (always at the exact same spot)
+            if (s === 4 || s === 7) {
+              let fx = px, fy = py, fang = ang + (rngC() < 0.5 ? 0.85 : -0.85);
+              for (let fs = 1; fs <= 5; fs++) {
+                fx += Math.cos(fang) * 0.85;
+                fy += Math.sin(fang) * 0.85;
+                pushPx(fx, fy, Math.hypot(fx - 7.5, fy - 7.5) + 0.6, true);
+              }
+            }
+          }
+        }
+        // Subtle secondary widening pixels along existing crack pixels for late stages
+        const baseSnap = crackPixels.slice();
+        for (let i = 0; i < baseSnap.length; i++) {
+          const p = baseSnap[i];
+          if (i % 2 === 0) pushPx(p.x + 1, p.y, p.r + 2.2, true);
+          if (i % 3 === 0) pushPx(p.x, p.y + 1, p.r + 3.0, true);
+        }
+      }
+      const crackTextures = [];
+      for (let st = 0; st < 10; st++) {
+        const cc = document.createElement('canvas');
+        cc.width = 16; cc.height = 16;
+        const cctx = cc.getContext('2d');
+        cctx.clearRect(0, 0, 16, 16);
+        const maxR = 1.4 + st * 1.15;
+        for (let i = 0; i < crackPixels.length; i++) {
+          const p = crackPixels[i];
+          if (p.r <= maxR) {
+            cctx.fillStyle = p.thick ? 'rgba(0, 0, 0, 0.48)' : 'rgba(0, 0, 0, 0.82)';
+            cctx.fillRect(p.x, p.y, 1, 1);
+          }
+        }
+        const tex = new THREE.CanvasTexture(cc);
+        tex.magFilter = THREE.NearestFilter;
+        tex.minFilter = THREE.NearestFilter;
+        crackTextures.push(tex);
+      }
+      const crackMat = new THREE.MeshBasicMaterial({
+        map: crackTextures[0], transparent: true, opacity: 0.95,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+      });
+      const crackMesh = new THREE.Mesh(new THREE.BoxGeometry(1.008, 1.008, 1.008), crackMat);
+      crackMesh.visible = false;
+      scene.add(crackMesh);
 
       // First-Person Hand Scene
       const handScene = new THREE.Scene();
@@ -2795,7 +2941,7 @@
                     return [wx + px + dy * tiltX, y + py, wz + pz + dy * tiltZ];
                   });
                   const qFaces = [
-                    { i:[4,5,6,7], n:[0,1,0] }, { i:[0,3,2,1], n:[0,-1,0] },
+                    { i:[4,7,6,5], n:[0,1,0] }, { i:[0,1,2,3], n:[0,-1,0] },
                     { i:[3,2,6,7], n:[0,0,1] }, { i:[1,0,4,5], n:[0,0,-1] },
                     { i:[2,1,5,6], n:[1,0,0] }, { i:[0,3,7,4], n:[-1,0,0] }
                   ];
@@ -2863,7 +3009,7 @@
                   [bx0,by1,bz0],[bx1,by1,bz0],[bx1,by1,bz1],[bx0,by1,bz1]
                 ];
                 const qFaces = [
-                  { i:[4,5,6,7], n:[0,1,0] }, { i:[0,3,2,1], n:[0,-1,0] },
+                  { i:[4,7,6,5], n:[0,1,0] }, { i:[0,1,2,3], n:[0,-1,0] },
                   { i:[3,2,6,7], n:[0,0,1] }, { i:[1,0,4,5], n:[0,0,-1] },
                   { i:[2,1,5,6], n:[1,0,0] }, { i:[0,3,7,4], n:[-1,0,0] }
                 ];
@@ -2886,8 +3032,7 @@
                 const bm = ch.water[li] || 0;
                 const facing = bm & 3; // 0:-Z, 1:-X, 2:+Z, 3:+X
                 const isHead = (bm & 8) !== 0;
-                const blN = getBlockLightAt(wx, y, wz) / 15.0;
-                const skyN = (y >= ch.heightMap[lx + lz * CHUNK_SIZE]) ? 1.0 : Math.max(0.25, 0.82 - Math.max(0, ch.heightMap[lx + lz * CHUNK_SIZE] - y) * 0.04);
+                const blN = fastLight(lx, y, lz) / 15.0;
                 function addBedBox(x0, y0, z0, x1, y1, z1, tileIdx, rT, gT, bT) {
                   const tCol = tileIdx % ATLAS_COLS, tRow = Math.floor(tileIdx / ATLAS_COLS);
                   const u0 = tCol * tileU + eps, u1 = (tCol + 1) * tileU - eps;
@@ -2897,7 +3042,7 @@
                     [wx+x0,y+y1,wz+z0],[wx+x1,y+y1,wz+z0],[wx+x1,y+y1,wz+z1],[wx+x0,y+y1,wz+z1]
                   ];
                   const qf = [
-                    { i:[4,5,6,7], n:[0,1,0], sh:1.0 }, { i:[0,3,2,1], n:[0,-1,0], sh:0.55 },
+                    { i:[4,7,6,5], n:[0,1,0], sh:1.0 }, { i:[0,1,2,3], n:[0,-1,0], sh:0.55 },
                     { i:[3,2,6,7], n:[0,0,1], sh:0.82 }, { i:[1,0,4,5], n:[0,0,-1], sh:0.82 },
                     { i:[2,1,5,6], n:[1,0,0], sh:0.74 }, { i:[0,3,7,4], n:[-1,0,0], sh:0.74 }
                   ];
@@ -2907,7 +3052,7 @@
                       const p = pts[f.i[c]];
                       sPos.push(p[0], p[1], p[2]);
                       sNorm.push(f.n[0], f.n[1], f.n[2]);
-                      sCol.push(skyN * f.sh, blN * f.sh, f.sh);
+                      sCol.push(0.96, blN, f.sh);
                       sTint.push(rT, gT, bT);
                     }
                     sUv.push(u0, v0, u1, v0, u1, v1, u0, v1);
@@ -4074,7 +4219,7 @@
         yaw: -0.6, pitch: -0.2, radius: 0.3, height: 1.72, eyeHeight: 1.55,
         onGround: false, inWater: false, flyMode: false, survival: true, spectator: false,
         hp: 20, maxHp: 20, hunger: 20, maxHunger: 20, air: 10, maxAir: 10,
-        fallStartY: 20, falling: false, dead: false, sprinting: false, fireTimer: 0, nick: 'Игрок1'
+        fallStartY: 20, falling: false, dead: false, sprinting: false, fireTimer: 0, nick: 'Игрок1', sleeping: false, sleepTimer: 0
       };
 
       const slots = new Array(25).fill(null);
@@ -4596,14 +4741,7 @@
         if (hit.block === BED) {
           player.spawnX = hit.x + 0.5; player.spawnY = hit.y + 1.2; player.spawnZ = hit.z + 0.5;
           if (sharedUniforms.uDayFactor.value < 0.38 || currentWeather === 'thunder') {
-            timeOfDay = 0.24;
-            document.getElementById('set-timeofday').value = '0.25';
-            if (currentWeather === 'thunder') setWeather('clear', false);
-            updateDayNight(0);
-            if (roomCode) broadcastNet({ t: 'env', timeOfDay, weather: currentWeather });
-            player.hp = Math.min(player.maxHp, player.hp + 4);
-            updateSurvivalUI();
-            showToast('Доброе утро! Ночь пропущена, точка возрождения сохранена.');
+            startSleeping(hit.x, hit.y, hit.z);
           } else {
             showToast('Точка возрождения установлена! Спать можно ночью или в грозу.');
           }
@@ -4814,6 +4952,175 @@
       const hostConns = new Map();     // host only: peerId -> DataConnection
       let clientConn = null;           // client only: DataConnection to host
       const remotePlayers = new Map(); // peerId -> { nick, mesh, x, y, z, yaw, tx, ty, tz, tyaw, walkPhase }
+      const sleepingPeers = new Set();
+      const opNicks = new Set(); // lowercase nicks with OP (host authoritative)
+      let isLocalOp = false;
+
+      function isAdminAllowed() {
+        return !roomCode || isHost || isLocalOp;
+      }
+
+      function isPeerOp(peerId) {
+        if (!peerId) return false;
+        const rp = remotePlayers.get(peerId);
+        return !!(rp && rp.nick && opNicks.has(rp.nick.toLowerCase()));
+      }
+
+      function startSleeping(bx, by, bz) {
+        if (player.sleeping || player.dead) return;
+        player.sleeping = true;
+        player.sleepTimer = 0;
+        player.vx = 0; player.vy = 0; player.vz = 0;
+        player.x = bx + 0.5; player.y = by + 0.58; player.z = bz + 0.5;
+        player.pitch = 0.38;
+        isMining = false;
+        if (document.pointerLockElement) document.exitPointerLock();
+        const ov = document.getElementById('sleep-overlay');
+        ov.style.display = 'flex';
+        ov.style.background = 'rgba(8,12,28,0.45)';
+        if (roomCode) {
+          broadcastNet({ t: 'sleep', id: peer ? peer.id : 'host', nick: player.nick, sleeping: true });
+          addChatMsg(`${player.nick} лёг спать.`, 'sys');
+        }
+      }
+
+      function stopSleeping(silent) {
+        if (!player.sleeping) return;
+        player.sleeping = false;
+        player.sleepTimer = 0;
+        camera.rotation.z = 0;
+        player.y += 0.45;
+        document.getElementById('sleep-overlay').style.display = 'none';
+        if (!silent && roomCode) {
+          broadcastNet({ t: 'sleep', id: peer ? peer.id : 'host', nick: player.nick, sleeping: false });
+        }
+      }
+      document.getElementById('btn-wake-up').addEventListener('click', () => stopSleeping(false));
+
+      function saveWorldToFile(customName) {
+        if (!worldStarted) { showToast('Сначала создайте или загрузите мир!'); return; }
+        if (!isAdminAllowed()) { showToast('Сохранять мир в онлайне может только хост или OP!'); return; }
+        const serializedEdits = [];
+        chunkEdits.forEach((emap, ck) => {
+          const items = [];
+          emap.forEach((v, li) => items.push([li, v.b, v.w]));
+          if (items.length > 0) serializedEdits.push([ck, items]);
+        });
+        const serializedChests = [];
+        chestStorage.forEach((arr, ck) => {
+          serializedChests.push([ck, arr.map(s => s ? [s.id, s.count, s.dur] : null)]);
+        });
+        const payload = {
+          version: 1,
+          savedAt: new Date().toISOString(),
+          seed: currentSeed,
+          worldType,
+          timeOfDay,
+          weather: currentWeather,
+          gameMode: player.spectator ? 'spectator' : (player.survival ? 'survival' : 'creative'),
+          player: {
+            x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch,
+            hp: player.hp, hunger: player.hunger, air: player.air,
+            spawnX: player.spawnX, spawnY: player.spawnY, spawnZ: player.spawnZ, nick: player.nick
+          },
+          slots: slots.map(s => s ? [s.id, s.count, s.dur] : null),
+          furnace: {
+            input: furnace.input ? [furnace.input.id, furnace.input.count, furnace.input.dur] : null,
+            fuel: furnace.fuel ? [furnace.fuel.id, furnace.fuel.count, furnace.fuel.dur] : null,
+            output: furnace.output ? [furnace.output.id, furnace.output.count, furnace.output.dur] : null
+          },
+          edits: serializedEdits,
+          chests: serializedChests
+        };
+        const safeName = (customName || ('seed_' + currentSeed)).replace(/[^a-zA-Z0-9а-яА-Я_-]/g, '_').slice(0, 32);
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mc_world_${safeName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        addChatMsg(`Мир сохранён в файл mc_world_${safeName}.json!`, 'sys');
+        showToast('Мир сохранён в файл!');
+      }
+
+      function loadWorldFromData(data) {
+        if (!data || typeof data.seed !== 'number') { showToast('Ошибка: некорректный файл мира!'); return; }
+        leaveOnlineRoom();
+        stopSleeping(true);
+        currentSeed = data.seed;
+        worldType = data.worldType || 'normal';
+        timeOfDay = typeof data.timeOfDay === 'number' ? data.timeOfDay : 0.24;
+        setWeather(data.weather || 'clear', false);
+        chunks.forEach(ch => disposeChunkMeshes(ch));
+        chunks.clear(); chunkEdits.clear(); dirtyChunkKeys.clear();
+        waterQueue.clear(); lavaQueue.clear(); gravityQueue.clear(); chestStorage.clear();
+        mobs.forEach(m => disposeMobMesh(m.mesh)); mobs.length = 0;
+        clearDroppedItems();
+        if (Array.isArray(data.edits)) {
+          data.edits.forEach(([ck, arr]) => {
+            const m = new Map();
+            arr.forEach(([li, b, w]) => m.set(li, { b, w }));
+            chunkEdits.set(ck, m);
+          });
+        }
+        if (Array.isArray(data.chests)) {
+          data.chests.forEach(([ck, arr]) => {
+            chestStorage.set(ck, arr.map(it => {
+              if (!it) return null;
+              const st = makeStack(it[0], it[1]);
+              if (it[2] !== null && it[2] !== undefined) st.dur = it[2];
+              return st;
+            }));
+          });
+        }
+        if (Array.isArray(data.slots)) {
+          for (let i = 0; i < slots.length; i++) {
+            const it = data.slots[i];
+            if (!it) { slots[i] = null; continue; }
+            slots[i] = makeStack(it[0], it[1]);
+            if (it[2] !== null && it[2] !== undefined) slots[i].dur = it[2];
+          }
+        } else resetInventory();
+        if (data.furnace) {
+          const mk = it => { if (!it) return null; const st = makeStack(it[0], it[1]); if (it[2] !== null && it[2] !== undefined) st.dur = it[2]; return st; };
+          furnace.input = mk(data.furnace.input); furnace.fuel = mk(data.furnace.fuel); furnace.output = mk(data.furnace.output);
+        }
+        if (data.gameMode) setGameMode(data.gameMode);
+        if (data.player) {
+          player.x = data.player.x; player.y = data.player.y; player.z = data.player.z;
+          player.yaw = data.player.yaw || 0; player.pitch = data.player.pitch || 0;
+          player.hp = data.player.hp || 20; player.hunger = data.player.hunger || 20; player.air = data.player.air || 10;
+          player.spawnX = data.player.spawnX; player.spawnY = data.player.spawnY; player.spawnZ = data.player.spawnZ;
+          if (data.player.nick) { player.nick = data.player.nick; document.getElementById('nick-input').value = player.nick; }
+        }
+        player.vx = 0; player.vy = 0; player.vz = 0; player.dead = false;
+        updateInfiniteChunks(16, 16);
+        updateDayNight(0);
+        renderHotbar(); updateSurvivalUI();
+        worldStarted = true;
+        document.getElementById('btn-resume').style.display = 'block';
+        document.getElementById('btn-save-file').style.display = 'block';
+        startModal.classList.add('hidden');
+        addChatMsg(`Мир загружен (сид ${currentSeed})!`, 'sys');
+        showToast('Мир загружен из файла!');
+      }
+
+      document.getElementById('btn-save-file').addEventListener('click', () => saveWorldToFile());
+      document.getElementById('btn-load-file').addEventListener('click', () => document.getElementById('load-world-input').click());
+      document.getElementById('load-world-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try { loadWorldFromData(JSON.parse(reader.result)); }
+          catch (_) { showToast('Не удалось прочитать JSON-файл мира!'); }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
       let netSendAccum = 0;
       let mobSyncAccum = 0;
       let envSyncAccum = 0;
@@ -5052,12 +5359,19 @@
             if (activeChestKey === msg.key) renderChestModal();
             if (isHost) broadcastNet(msg, fromId);
           }
+        } else if (msg.t === 'op') {
+          if (!isHost && msg.nick && msg.nick.toLowerCase() === player.nick.toLowerCase()) {
+            isLocalOp = !!msg.isOp;
+            addChatMsg(isLocalOp ? 'Хост выдал вам права администратора (OP)!' : 'Хост снял с вас права администратора.', 'sys');
+            showToast(isLocalOp ? 'Вы получили права OP!' : 'Права OP сняты');
+          }
         } else if (msg.t === 'env') {
+          if (isHost && !isPeerOp(fromId)) return;
           if (typeof msg.timeOfDay === 'number') { timeOfDay = msg.timeOfDay; updateDayNight(0); }
           if (msg.weather && msg.weather !== currentWeather) setWeather(msg.weather, false);
           if (isHost) broadcastNet(msg, fromId);
         } else if (msg.t === 'summon') {
-          if (isHost && msg.sp) {
+          if (isHost && msg.sp && isPeerOp(fromId)) {
             const cnt = Math.max(1, Math.min(10, msg.cnt || 1));
             for (let i = 0; i < cnt; i++) {
               const mesh = createMobMeshBySpecies(msg.sp);
@@ -5067,16 +5381,34 @@
             }
           }
         } else if (msg.t === 'killMobs') {
-          if (isHost) {
+          if (isHost && isPeerOp(fromId)) {
             for (let i = mobs.length - 1; i >= 0; i--) {
               if (msg.filter === 'all' || msg.filter === 'mobs' || msg.filter === '' || (msg.filter === 'zombies' && mobs[i].species === 'zombie')) {
                 disposeMobMesh(mobs[i].mesh); mobs.splice(i, 1);
               }
             }
           }
+        } else if (msg.t === 'sleep') {
+          const sid = msg.id || fromId;
+          if (msg.sleeping) {
+            sleepingPeers.add(sid);
+            if (msg.nick) addChatMsg(`${msg.nick} лёг спать.`, 'sys');
+          } else {
+            sleepingPeers.delete(sid);
+          }
+          if (isHost) broadcastNet({ t: 'sleep', id: sid, nick: msg.nick, sleeping: !!msg.sleeping }, fromId);
+        } else if (msg.t === 'wakeAll') {
+          sleepingPeers.clear();
+          if (player.sleeping) {
+            player.hp = Math.min(player.maxHp, player.hp + 4);
+            updateSurvivalUI();
+            stopSleeping(true);
+            showToast('Доброе утро! Ночь пропущена.');
+          }
         } else if (msg.t === 'leave') {
           const rp = remotePlayers.get(msg.id);
           if (rp) addChatMsg(`${rp.nick} покинул игру.`, 'sys');
+          sleepingPeers.delete(msg.id);
           removeRemotePlayer(msg.id);
           updateNetUI();
         }
@@ -5086,6 +5418,9 @@
         if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
         hostConns.clear(); clientConn = null; isHost = false; roomCode = '';
         Array.from(remotePlayers.keys()).forEach(removeRemotePlayer);
+        sleepingPeers.clear();
+        opNicks.clear();
+        isLocalOp = false;
         updateNetUI();
       }
 
@@ -5148,6 +5483,7 @@
             hostConns.delete(conn.peer);
             const rp = remotePlayers.get(conn.peer);
             if (rp) addChatMsg(`${rp.nick} отключился.`, 'sys');
+            sleepingPeers.delete(conn.peer);
             removeRemotePlayer(conn.peer);
             broadcastNet({ t: 'leave', id: conn.peer });
             updateNetUI();
@@ -5197,7 +5533,28 @@
         const a2 = (parts[2] || '').toLowerCase();
 
         if (cmd === 'help' || cmd === 'помощь') {
-          addChatMsg('Команды: /host, /join <код>, /leave, /time set <day|night|sunset|sunrise>, /weather <clear|cloudy|rain|thunder>, /gamemode <0|1|3|survival|creative|spectator>, /tp <x> <y> <z>, /give <предмет> [кол-во], /summon <zombie|sheep|cow|pig|villager> [кол-во], /kill <mobs|zombies|all>, /heal, /clear, /seed', 'sys');
+          addChatMsg('Команды: /op <ник>, /deop <ник>, /save [имя], /host, /join <код>, /leave, /time set <day|night|sunset|sunrise>, /weather <clear|cloudy|rain|thunder>, /gamemode <0|1|3|survival|creative|spectator>, /tp <x> <y> <z>, /give <предмет> [кол-во], /summon <zombie|sheep|cow|pig|villager> [кол-во], /kill <mobs|zombies|all>, /heal, /clear, /seed', 'sys');
+          return;
+        }
+        if (cmd === 'host' || cmd === 'online' || cmd === 'lan') { startHostRoom(); return; }
+        if (cmd === 'join' || cmd === 'connect') { joinOnlineRoom(parts[1]); return; }
+        if (cmd === 'leave' || cmd === 'disconnect') { leaveOnlineRoom(); addChatMsg('Вы отключились от комнаты.', 'sys'); return; }
+        if (cmd === 'seed') { addChatMsg('Сид мира: ' + currentSeed, 'sys'); return; }
+
+        if (cmd === 'op' || cmd === 'deop') {
+          if (roomCode && !isHost) { addChatMsg('Только хост может выдавать или снимать права OP!', 'err'); return; }
+          const targetNick = (parts[1] || '').trim();
+          if (!targetNick) { addChatMsg(`Использование: /${cmd} <ник>`, 'err'); return; }
+          const grant = (cmd === 'op');
+          if (grant) opNicks.add(targetNick.toLowerCase());
+          else opNicks.delete(targetNick.toLowerCase());
+          if (roomCode) broadcastNet({ t: 'op', nick: targetNick, isOp: grant });
+          addChatMsg(grant ? `Игрок ${targetNick} получил права администратора (OP).` : `У игрока ${targetNick} сняты права администратора.`, 'sys');
+          return;
+        }
+
+        if (!isAdminAllowed()) {
+          addChatMsg(`Нет прав на команды! Попросите хоста прописать: /op ${player.nick}`, 'err');
           return;
         }
         if (cmd === 'time' || cmd === 'время') {
@@ -5320,6 +5677,10 @@
         }
         if (cmd === 'leave' || cmd === 'disconnect') {
           leaveOnlineRoom(); addChatMsg('Вы отключились от комнаты.', 'sys'); return;
+        }
+        if (cmd === 'save' || cmd === 'сохранить') {
+          saveWorldToFile(parts[1] || '');
+          return;
         }
         if (cmd === 'seed') {
           addChatMsg('Сид мира: ' + currentSeed, 'sys');
@@ -5779,6 +6140,7 @@
         isMining = false;
         document.getElementById('menu-heading').textContent = worldStarted ? '⏸ Пауза — Меню' : '⛏ Майнкрафт — Главное меню';
         document.getElementById('pause-badge').textContent = worldStarted ? 'ИГРА НА ПАУЗЕ' : '';
+        document.getElementById('btn-save-file').style.display = (worldStarted && isAdminAllowed()) ? 'block' : 'none';
         startModal.classList.remove('hidden');
       }
 
@@ -5922,6 +6284,7 @@
           else if (!furnaceModal.classList.contains('hidden')) closeFurnaceModal();
           else if (!chestModal.classList.contains('hidden')) closeChestModal();
           else if (!startModal.classList.contains('hidden') && worldStarted) startModal.classList.add('hidden');
+          else if (player.sleeping) stopSleeping(false);
           else if (!isAnyModalOpen()) openPauseMenu();
           return;
         }
@@ -5964,7 +6327,7 @@
         else if (e.code === 'KeyF') { ensureAudio(); eatFood(); }
         else if (e.code === 'KeyT') { e.preventDefault(); openChat(''); }
         else if (e.code === 'Slash') { e.preventDefault(); openChat('/'); }
-        else if (e.code === 'KeyP') { const order = ['clear','cloudy','rain','thunder']; setWeather(order[(order.indexOf(currentWeather)+1)%4], true); if (roomCode) broadcastNet({ t: 'env', timeOfDay, weather: currentWeather }); }
+        else if (e.code === 'KeyP') { if (!isAdminAllowed()) { showToast('Менять погоду в онлайне может только хост или OP!'); return; } const order = ['clear','cloudy','rain','thunder']; setWeather(order[(order.indexOf(currentWeather)+1)%4], true); if (roomCode) broadcastNet({ t: 'env', timeOfDay, weather: currentWeather }); }
         else if (e.code === 'Space') e.preventDefault();
       });
       window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -6043,6 +6406,46 @@
       let fpsFrames = 0, fpsTime = 0, currentMoveSpeed = 0;
 
       function updatePlayer(dt) {
+        if (player.sleeping) {
+          camera.position.set(player.x, player.y + 0.55, player.z);
+          camera.rotation.order = 'YXZ';
+          camera.rotation.y = player.yaw;
+          camera.rotation.x = player.pitch;
+          camera.rotation.z = 0.28;
+          const totalPlayers = 1 + remotePlayers.size;
+          const sleepingCount = 1 + sleepingPeers.size;
+          const ov = document.getElementById('sleep-overlay');
+          const stEl = document.getElementById('sleep-status');
+          if (sleepingCount >= totalPlayers) {
+            player.sleepTimer += dt;
+            const rem = Math.max(0, Math.ceil(3.0 - player.sleepTimer));
+            ov.style.background = `rgba(5, 8, 22, ${(0.45 + Math.min(1, player.sleepTimer / 3.0) * 0.50).toFixed(2)})`;
+            stEl.textContent = totalPlayers > 1 ? `Все игроки спят (${sleepingCount}/${totalPlayers}) — пропуск ночи (${rem}с)...` : `Вы спите... Пропуск ночи через ${rem}с`;
+            if (player.sleepTimer >= 3.0) {
+              if (!roomCode || isHost) {
+                timeOfDay = 0.24;
+                document.getElementById('set-timeofday').value = '0.25';
+                if (currentWeather === 'thunder') setWeather('clear', false);
+                updateDayNight(0);
+                if (roomCode) {
+                  broadcastNet({ t: 'env', timeOfDay, weather: currentWeather });
+                  broadcastNet({ t: 'wakeAll' });
+                }
+                sleepingPeers.clear();
+                player.hp = Math.min(player.maxHp, player.hp + 4);
+                updateSurvivalUI();
+                stopSleeping(true);
+                showToast('Доброе утро! Ночь пропущена.');
+              }
+            }
+          } else {
+            player.sleepTimer = 0;
+            ov.style.background = 'rgba(8, 12, 28, 0.45)';
+            stEl.textContent = `Спят игроки: ${sleepingCount} / ${totalPlayers} — ждём остальных...`;
+          }
+          if (keys['ShiftLeft'] || keys['ShiftRight'] || keys['Space']) stopSleeping(false);
+          return;
+        }
         const forward = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
         const strafe = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
         const sinY = Math.sin(player.yaw), cosY = Math.cos(player.yaw);
@@ -6167,6 +6570,7 @@
         const paused = isWorldPaused();
         const modalOpen = isAnyModalOpen();
 
+        if (paused) updateRainAudio(false, false, true);
         if (!paused) {
           simTime += rawDt;
           sharedUniforms.uTime.value = simTime;
@@ -6234,10 +6638,15 @@
               mineProgress += (rawDt * getMiningSpeedMultiplier(def)) / def.hardness;
               mineWrap.classList.add('active');
               mineBar.style.width = Math.min(100, mineProgress * 100) + '%';
-              if (mineProgress >= 1) { completeBreakBlock(hit); mineProgress = 0; mineWrap.classList.remove('active'); }
+              const stageIdx = Math.min(9, Math.floor(mineProgress * 10));
+              if (crackMat.map !== crackTextures[stageIdx]) { crackMat.map = crackTextures[stageIdx]; crackMat.needsUpdate = true; }
+              crackMesh.scale.set((hx1 - hx0) * 1.008, (hy1 - hy0) * 1.008, (hz1 - hz0) * 1.008);
+              crackMesh.position.set(hit.x + (hx0 + hx1) * 0.5, hit.y + (hy0 + hy1) * 0.5, hit.z + (hz0 + hz1) * 0.5);
+              crackMesh.visible = true;
+              if (mineProgress >= 1) { completeBreakBlock(hit); mineProgress = 0; mineWrap.classList.remove('active'); crackMesh.visible = false; }
             }
-          } else { mineWrap.classList.remove('active'); mineProgress = 0; }
-        } else { highlightMesh.visible = false; mineWrap.classList.remove('active'); mineProgress = 0; }
+          } else { mineWrap.classList.remove('active'); crackMesh.visible = false; mineProgress = 0; }
+        } else { highlightMesh.visible = false; crackMesh.visible = false; mineWrap.classList.remove('active'); mineProgress = 0; }
 
         renderer.clear();
         renderer.render(scene, camera);
