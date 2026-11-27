@@ -2744,51 +2744,70 @@
       rainLines.frustumCulled = false;
       scene.add(rainLines);
 
-      let rainBuf = null, rainLoading = false, rainFailed = false;
-      let rainSrcNode = null, rainGainNode = null, rainFilterNode = null;
+      const snowFlakeGeo = new THREE.BufferGeometry();
+      const snowFlakePos = new Float32Array(RAIN_COUNT * 3);
+      snowFlakeGeo.setAttribute('position', new THREE.BufferAttribute(snowFlakePos, 3));
+      const snowFlakeMat = new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.24, transparent: true, opacity: 0.88 });
+      const snowPoints = new THREE.Points(snowFlakeGeo, snowFlakeMat);
+      snowPoints.visible = false;
+      snowPoints.frustumCulled = false;
+      scene.add(snowPoints);
 
-      function loadWikiRainBuffer() {
-        if (rainBuf || rainLoading || rainFailed || !audioCtx) return;
-        rainLoading = true;
-        fetch(WIKI_SOUND_BASE + 'Rain1.ogg')
-          .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-          .then(ab => audioCtx.decodeAudioData(ab))
-          .then(buf => { rainBuf = buf; rainLoading = false; })
-          .catch(() => { rainLoading = false; rainFailed = true; });
+      let rainSrcNode = null, rainGainNode = null, rainFilterNode = null;
+      function ensureContinuousRainNode() {
+        if (rainSrcNode || !audioCtx) return;
+        const len = audioCtx.sampleRate * 4;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        // Generate continuous pink-ish rain noise and crossfade edges for 100% seamless infinite loop
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          d[i] = (b0 + b1 + b2 + w * 0.14) * 0.42;
+        }
+        const fade = Math.floor(audioCtx.sampleRate * 0.12);
+        for (let i = 0; i < fade; i++) {
+          const t = i / fade;
+          d[i] = d[i] * t + d[len - fade + i] * (1 - t);
+        }
+        rainSrcNode = audioCtx.createBufferSource();
+        rainSrcNode.buffer = buf;
+        rainSrcNode.loop = true;
+        rainFilterNode = audioCtx.createBiquadFilter();
+        rainFilterNode.type = 'lowpass';
+        rainFilterNode.frequency.value = 1800;
+        rainGainNode = audioCtx.createGain();
+        rainGainNode.gain.value = 0;
+        rainSrcNode.connect(rainFilterNode);
+        rainFilterNode.connect(rainGainNode);
+        rainGainNode.connect(audioCtx.destination);
+        rainSrcNode.start(0);
       }
 
-      function updateRainAudio(isRaining, underRoof, paused) {
+      function updateRainAudio(isRaining, underRoof, paused, isSnowBiome) {
         if (!audioCtx || audioCtx.state !== 'running') {
           if (rainGainNode && audioCtx) rainGainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
           return;
         }
-        loadWikiRainBuffer();
-        if (rainBuf && !rainSrcNode && isRaining && !paused) {
-          rainSrcNode = audioCtx.createBufferSource();
-          rainSrcNode.buffer = rainBuf;
-          rainSrcNode.loop = true;
-          // Trim 40ms from start/end of ogg so there is ZERO encoder-padding gap!
-          if (rainBuf.duration > 0.3) {
-            rainSrcNode.loopStart = 0.04;
-            rainSrcNode.loopEnd = rainBuf.duration - 0.04;
-          }
-          rainFilterNode = audioCtx.createBiquadFilter();
-          rainFilterNode.type = 'lowpass';
-          rainFilterNode.frequency.value = 3600;
-          rainGainNode = audioCtx.createGain();
-          rainGainNode.gain.value = 0;
-          rainSrcNode.connect(rainFilterNode);
-          rainFilterNode.connect(rainGainNode);
-          rainGainNode.connect(audioCtx.destination);
-          rainSrcNode.start(0, 0.04);
-        }
+        ensureContinuousRainNode();
         if (rainGainNode && rainFilterNode) {
-          const targetVol = (isRaining && !paused && masterVolume > 0.001)
-            ? (underRoof ? 0.14 : (currentWeather === 'thunder' ? 0.55 : 0.38)) * masterVolume
-            : 0;
-          const targetFreq = underRoof ? 700 : 4200;
-          rainGainNode.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.22);
-          rainFilterNode.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.22);
+          let targetVol = 0;
+          let targetFreq = 1800;
+          if (isRaining && !paused && masterVolume > 0.001) {
+            if (isSnowBiome) {
+              // Soft wintry snowfall breeze in cold biomes!
+              targetVol = (underRoof ? 0.03 : 0.10) * masterVolume;
+              targetFreq = underRoof ? 260 : 520;
+            } else {
+              targetVol = (underRoof ? 0.045 : (currentWeather === 'thunder' ? 0.22 : 0.15)) * masterVolume;
+              targetFreq = underRoof ? 420 : (currentWeather === 'thunder' ? 2400 : 1750);
+            }
+          }
+          rainGainNode.gain.setTargetAtTime(targetVol, audioCtx.currentTime, 0.25);
+          rainFilterNode.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.25);
         }
       }
 
@@ -2833,21 +2852,36 @@
           }
         }
         const isRainingNow = (currentWeather === 'rain' || currentWeather === 'thunder');
-        rainLines.visible = isRainingNow && !playerUnderRoof;
-        updateRainAudio(isRainingNow, playerUnderRoof, false);
+        const pBiomeInfo = getBiomeInfo(Math.floor(player.x), Math.floor(player.z));
+        const isColdWeather = (pBiomeInfo.biome === 'snow' || pBiomeInfo.biome === 'taiga' || (pBiomeInfo.biome === 'mountains' && player.y >= WATER_SEA_LEVEL + 14));
+        rainLines.visible = isRainingNow && !playerUnderRoof && !isColdWeather;
+        snowPoints.visible = isRainingNow && !playerUnderRoof && isColdWeather;
+        updateRainAudio(isRainingNow, playerUnderRoof, false, isColdWeather);
+        const wrapW = 34, halfW = 17, wrapH = 26;
         if (rainLines.visible) {
           const fallSpd = currentWeather === 'thunder' ? 28 : 22;
           const pos = rainGeo.attributes.position.array;
           for (let i = 0; i < RAIN_COUNT; i++) {
             rainSeeds[i*3+1] -= fallSpd * dt;
-            if (rainSeeds[i*3+1] < -6) rainSeeds[i*3+1] = 18 + Math.random() * 4;
-            const rx = player.x + rainSeeds[i*3];
-            const ry = player.y + rainSeeds[i*3+1];
-            const rz = player.z + rainSeeds[i*3+2];
+            const rx = player.x + mod(rainSeeds[i*3] - player.x + halfW, wrapW) - halfW;
+            const ry = (player.y - 6) + mod(rainSeeds[i*3+1] - (player.y - 6), wrapH);
+            const rz = player.z + mod(rainSeeds[i*3+2] - player.z + halfW, wrapW) - halfW;
             pos[i*6] = rx; pos[i*6+1] = ry; pos[i*6+2] = rz;
             pos[i*6+3] = rx - 0.08; pos[i*6+4] = ry - 0.65; pos[i*6+5] = rz;
           }
           rainGeo.attributes.position.needsUpdate = true;
+        } else if (snowPoints.visible) {
+          const fallSpd = 3.4;
+          const sPosArr = snowFlakeGeo.attributes.position.array;
+          for (let i = 0; i < RAIN_COUNT; i++) {
+            rainSeeds[i*3]   += Math.sin(simTime * 1.4 + i) * 0.55 * dt;
+            rainSeeds[i*3+1] -= fallSpd * dt;
+            rainSeeds[i*3+2] += Math.cos(simTime * 1.2 + i) * 0.55 * dt;
+            sPosArr[i*3]   = player.x + mod(rainSeeds[i*3] - player.x + halfW, wrapW) - halfW;
+            sPosArr[i*3+1] = (player.y - 6) + mod(rainSeeds[i*3+1] - (player.y - 6), wrapH);
+            sPosArr[i*3+2] = player.z + mod(rainSeeds[i*3+2] - player.z + halfW, wrapW) - halfW;
+          }
+          snowFlakeGeo.attributes.position.needsUpdate = true;
         }
         if (currentWeather === 'thunder') {
           lightningTimer -= dt;
@@ -2932,9 +2966,10 @@
             float caveSky = vLightData.b; // True skylight (0.0 deep underground)
             float skyMul = uSoftShadows >0.5 ? pow(clamp(caveSky, 0.0, 1.0), 0.92) : (caveSky >0.22 ? 1.0 : 0.14);
             vec3 worldLight = (uAmbientColor * 0.74 * skyMul + uSunColor * 0.64 * skyMul) * faceShade * ao;
-            float smoothTorch = pow(clamp(blockLight, 0.0, 1.0), 1.25);
-            vec3 torchGlow = vec3(1.22, 0.92, 0.48) * smoothTorch * 1.18;
-            vec3 lit = albedo * (max(worldLight, vec3(0.075, 0.082, 0.105)) + torchGlow);
+            float smoothTorch = pow(clamp(blockLight, 0.0, 1.0), 1.75);
+            vec3 torchGlow = vec3(0.95, 0.76, 0.46) * smoothTorch * (0.68 + 0.32 * faceShade) * ao;
+            vec3 baseLit = max(worldLight, vec3(0.075, 0.082, 0.105));
+            vec3 lit = albedo * clamp(max(baseLit, torchGlow) + torchGlow * 0.16, 0.0, 1.12);
             float dist = length(cameraPosition - vWorldPos);
             gl_FragColor = vec4(mix(lit, uFogColor, smoothstep(uFogNear, uFogFar, dist)), 1.0);
           }
@@ -5416,7 +5451,31 @@
         while (dist <= maxDist) {
           if (y >= 0 && y < WORLD_H) {
             const b = getBlock(x, y, z);
-            if (b !== AIR && b !== WATER && b !== LAVA) return { x, y, z, nx, ny, nz, block: b, dist };
+            if (b !== AIR && b !== WATER && b !== LAVA) {
+              const [bx0, by0, bz0, bx1, by1, bz1] = getBlockBounds(x, y, z, b);
+              if (bx0 === 0 && by0 === 0 && bz0 === 0 && bx1 === 1 && by1 === 1 && bz1 === 1) {
+                return { x, y, z, nx, ny, nz, block: b, dist };
+              }
+              // Exact ray-vs-AABB intersection for non-full blocks (torches, fences, walls, snow layers, doors, beds, stonecutters, grass)!
+              const invX = dx !== 0 ? 1 / dx : 1e12, invY = dy !== 0 ? 1 / dy : 1e12, invZ = dz !== 0 ? 1 / dz : 1e12;
+              const tx0 = (x + bx0 - ox) * invX, tx1 = (x + bx1 - ox) * invX;
+              const ty0 = (y + by0 - oy) * invY, ty1 = (y + by1 - oy) * invY;
+              const tz0 = (z + bz0 - oz) * invZ, tz1 = (z + bz1 - oz) * invZ;
+              const tMinX = Math.min(tx0, tx1), tMaxX2 = Math.max(tx0, tx1);
+              const tMinY = Math.min(ty0, ty1), tMaxY2 = Math.max(ty0, ty1);
+              const tMinZ = Math.min(tz0, tz1), tMaxZ2 = Math.max(tz0, tz1);
+              const tEnter = Math.max(tMinX, tMinY, tMinZ);
+              const tExit = Math.min(tMaxX2, tMaxY2, tMaxZ2);
+              if (tExit >= Math.max(0, tEnter) && tEnter <= maxDist) {
+                let hnx = nx, hny = ny, hnz = nz;
+                if (tEnter > 0) {
+                  if (tEnter === tMinX) { hnx = dx > 0 ? -1 : 1; hny = 0; hnz = 0; }
+                  else if (tEnter === tMinY) { hnx = 0; hny = dy > 0 ? -1 : 1; hnz = 0; }
+                  else { hnx = 0; hny = 0; hnz = dz > 0 ? -1 : 1; }
+                }
+                return { x, y, z, nx: hnx, ny: hny, nz: hnz, block: b, dist: Math.max(0, tEnter) };
+              }
+            }
           }
           if (tMaxX < tMaxY) {
             if (tMaxX < tMaxZ) { x += stepX; dist = tMaxX; tMaxX += tDeltaX; nx = -stepX; ny = 0; nz = 0; }
