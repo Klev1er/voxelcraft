@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Майнкрафт — ПК-версия в браузере</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -785,7 +785,7 @@
       const COBBLESTONE = 10, PLANKS = 11, BRICKS = 12, GLASS = 13, COAL_ORE = 14, IRON_ORE = 15, DIAMOND_ORE = 16;
       const SNOW = 17, GLOWSTONE = 18, CRAFTING_TABLE = 19, CACTUS = 20, FURNACE = 21;
       const BIRCH_WOOD = 22, BIRCH_LEAVES = 23, SPRUCE_WOOD = 24, SPRUCE_LEAVES = 25;
-      const ACACIA_WOOD = 26, ACACIA_LEAVES = 27, SAVANNA_GRASS = 28, MEADOW_GRASS = 29, SNOW_LAYER = 30, TORCH = 31, LAVA = 32, OBSIDIAN = 33, KELP = 34, TALL_GRASS = 35, CHEST = 36, LADDER = 37, DOOR = 38, BED = 39, WOOL = 40, DIORITE = 41, STONECUTTER = 42, WOOD_FENCE = 43, STONE_WALL = 44, NETHERRACK = 45, NETHER_PORTAL = 46, BOOKSHELF = 47, SUGARCANE = 48, FARMLAND = 49, DIRT_PATH = 50, SEAGRASS = 51, WHEAT_CROP = 52, CARROT_CROP = 53, POTATO_CROP = 54, BEETROOT_CROP = 55;
+      const ACACIA_WOOD = 26, ACACIA_LEAVES = 27, SAVANNA_GRASS = 28, MEADOW_GRASS = 29, SNOW_LAYER = 30, TORCH = 31, LAVA = 32, OBSIDIAN = 33, KELP = 34, TALL_GRASS = 35, CHEST = 36, LADDER = 37, DOOR = 38, BED = 39, WOOL = 40, DIORITE = 41, STONECUTTER = 42, WOOD_FENCE = 43, STONE_WALL = 44, NETHERRACK = 45, NETHER_PORTAL = 46, BOOKSHELF = 47, SUGARCANE = 48, FARMLAND = 49, DIRT_PATH = 50, SEAGRASS = 51, WHEAT_CROP = 52, CARROT_CROP = 53, POTATO_CROP = 54, BEETROOT_CROP = 55, PODZOL = 56, MOSSY_COBBLESTONE = 57;
 
       const STICK = 100;
       const WOOD_PICKAXE = 101, STONE_PICKAXE = 102, IRON_PICKAXE = 103, DIAMOND_PICKAXE = 104;
@@ -805,7 +805,7 @@
         GRAVEL: 8, STONE: 9, BEDROCK: 10, COBBLESTONE: 11, PLANKS: 12, BRICKS: 13, GLASS: 14, COAL_ORE: 15,
         IRON_ORE: 16, DIAMOND_ORE: 17, SNOW: 18, GLOWSTONE: 19, CRAFT_TOP: 20, CRAFT_SIDE: 21, CACTUS_SIDE: 22, CACTUS_TOP: 23,
         FURNACE_FRONT: 24, FURNACE_TOP: 25, BIRCH_SIDE: 26, BIRCH_TOP: 27, BIRCH_LEAVES: 28, SPRUCE_SIDE: 29, SPRUCE_LEAVES: 30, ACACIA_SIDE: 31,
-        ACACIA_LEAVES: 32, SAVANNA_TOP: 33, SAVANNA_SIDE: 34, MEADOW_TOP: 35, MEADOW_SIDE: 36, TORCH_WOOD: 37, TORCH_FLAME: 38, LAVA: 39, OBSIDIAN: 40, KELP: 41, TALL_GRASS: 42, KELP_TOP: 43, CHEST_FRONT: 44, CHEST_TOP: 45, LADDER: 46, DOOR_TOP: 47, DOOR_BOT: 48, BED_TOP: 49, BED_SIDE: 50, WOOL: 51, DIORITE: 52, STONECUTTER_TOP: 53, STONECUTTER_SIDE: 54, NETHERRACK: 55, NETHER_PORTAL: 56, BOOKSHELF: 57, SUGARCANE: 58, FARMLAND_TOP: 59, FARMLAND_SIDE: 60, PATH_TOP: 61, PATH_SIDE: 62, FURNACE_SIDE: 63, CHEST_SIDE: 64, SEAGRASS: 65, WHEAT_CROP: 66, CARROT_CROP: 67, POTATO_CROP: 68, BEETROOT_CROP: 69
+        ACACIA_LEAVES: 32, SAVANNA_TOP: 33, SAVANNA_SIDE: 34, MEADOW_TOP: 35, MEADOW_SIDE: 36, TORCH_WOOD: 37, TORCH_FLAME: 38, LAVA: 39, OBSIDIAN: 40, KELP: 41, TALL_GRASS: 42, KELP_TOP: 43, CHEST_FRONT: 44, CHEST_TOP: 45, LADDER: 46, DOOR_TOP: 47, DOOR_BOT: 48, BED_TOP: 49, BED_SIDE: 50, WOOL: 51, DIORITE: 52, STONECUTTER_TOP: 53, STONECUTTER_SIDE: 54, NETHERRACK: 55, NETHER_PORTAL: 56, BOOKSHELF: 57, SUGARCANE: 58, FARMLAND_TOP: 59, FARMLAND_SIDE: 60, PATH_TOP: 61, PATH_SIDE: 62, FURNACE_SIDE: 63, CHEST_SIDE: 64, SEAGRASS: 65, WHEAT_CROP: 66, CARROT_CROP: 67, POTATO_CROP: 68, BEETROOT_CROP: 69, PODZOL_TOP: 70, PODZOL_SIDE: 71, MOSSY_COBBLE: 72
       };
 
       const BLOCKS = {
@@ -863,7 +863,9 @@
         [WHEAT_CROP]:     { id: WHEAT_CROP,     name: 'Пшеница (рост)',  tiles: { top: TILES.WHEAT_CROP,    bottom: TILES.WHEAT_CROP,    side: TILES.WHEAT_CROP },   solid: false, liquid: false, transparent: true, cross: true, slab: 0, gravity: false, breakable: true, hardness: 0.05, tool: 'none', drop: WHEAT_SEEDS, mapColor: '#eab308', particle: 0xeab308, sound: 'grass' },
         [CARROT_CROP]:    { id: CARROT_CROP,    name: 'Морковь (рост)',  tiles: { top: TILES.CARROT_CROP,   bottom: TILES.CARROT_CROP,   side: TILES.CARROT_CROP },  solid: false, liquid: false, transparent: true, cross: true, slab: 0, gravity: false, breakable: true, hardness: 0.05, tool: 'none', drop: CARROT, mapColor: '#22c55e', particle: 0xf97316, sound: 'grass' },
         [POTATO_CROP]:    { id: POTATO_CROP,    name: 'Картофель (рост)',tiles: { top: TILES.POTATO_CROP,   bottom: TILES.POTATO_CROP,   side: TILES.POTATO_CROP },  solid: false, liquid: false, transparent: true, cross: true, slab: 0, gravity: false, breakable: true, hardness: 0.05, tool: 'none', drop: POTATO, mapColor: '#4ade80', particle: 0xd9b36c, sound: 'grass' },
-        [BEETROOT_CROP]:  { id: BEETROOT_CROP,  name: 'Свёкла (рост)',   tiles: { top: TILES.BEETROOT_CROP, bottom: TILES.BEETROOT_CROP, side: TILES.BEETROOT_CROP },solid: false, liquid: false, transparent: true, cross: true, slab: 0, gravity: false, breakable: true, hardness: 0.05, tool: 'none', drop: BEETROOT, mapColor: '#dc2626', particle: 0x991b1b, sound: 'grass' }
+        [BEETROOT_CROP]:  { id: BEETROOT_CROP,  name: 'Свёкла (рост)',   tiles: { top: TILES.BEETROOT_CROP, bottom: TILES.BEETROOT_CROP, side: TILES.BEETROOT_CROP },solid: false, liquid: false, transparent: true, cross: true, slab: 0, gravity: false, breakable: true, hardness: 0.05, tool: 'none', drop: BEETROOT, mapColor: '#dc2626', particle: 0x991b1b, sound: 'grass' },
+        [PODZOL]:         { id: PODZOL,         name: 'Подзол',          tiles: { top: TILES.PODZOL_TOP,    bottom: TILES.DIRT,          side: TILES.PODZOL_SIDE },   solid: true,  liquid: false, transparent: false, slab: 0, gravity: false, breakable: true, hardness: 0.50, tool: 'shovel', drop: DIRT, mapColor: '#6b4c2e', particle: 0x6b4c2e, sound: 'dirt' },
+        [MOSSY_COBBLESTONE]: { id: MOSSY_COBBLESTONE, name: 'Замшелый булыжник', tiles: { top: TILES.MOSSY_COBBLE, bottom: TILES.MOSSY_COBBLE, side: TILES.MOSSY_COBBLE }, solid: true, liquid: false, transparent: false, slab: 0, gravity: false, breakable: true, hardness: 1.35, tool: 'pickaxe', reqTier: 1, drop: MOSSY_COBBLESTONE, mapColor: '#526e46', particle: 0x526e46, sound: 'stone' }
       };
 
       const ITEMS = {
@@ -919,7 +921,7 @@
         GRASS, MEADOW_GRASS, SAVANNA_GRASS, DIRT, WOOD, BIRCH_WOOD, SPRUCE_WOOD, ACACIA_WOOD,
         LEAVES, BIRCH_LEAVES, SPRUCE_LEAVES, ACACIA_LEAVES, WATER, LAVA, SAND, GRAVEL, STONE, OBSIDIAN, BEDROCK,
         COBBLESTONE, PLANKS, BRICKS, GLASS, COAL_ORE, IRON_ORE, DIAMOND_ORE, SNOW, SNOW_LAYER,
-        GLOWSTONE, TORCH, CRAFTING_TABLE, FURNACE, CHEST, LADDER, DOOR, BED, WOOL, DIORITE, STONECUTTER, WOOD_FENCE, STONE_WALL, NETHERRACK, BOOKSHELF, SUGARCANE, FARMLAND, DIRT_PATH, CACTUS, KELP, SEAGRASS, TALL_GRASS,
+        GLOWSTONE, TORCH, CRAFTING_TABLE, FURNACE, CHEST, LADDER, DOOR, BED, WOOL, DIORITE, STONECUTTER, WOOD_FENCE, STONE_WALL, NETHERRACK, BOOKSHELF, SUGARCANE, FARMLAND, DIRT_PATH, PODZOL, MOSSY_COBBLESTONE, CACTUS, KELP, SEAGRASS, TALL_GRASS,
         STICK, IRON_INGOT, SNOWBALL, SUGAR, PAPER, LEATHER, BOOK, RAW_MEAT, COOKED_MEAT, RAW_COD, RAW_SALMON, COOKED_FISH, WHEAT_SEEDS, WHEAT, BREAD, CARROT, POTATO, BEETROOT, APPLE,
         WOOD_PICKAXE, STONE_PICKAXE, IRON_PICKAXE, DIAMOND_PICKAXE,
         WOOD_AXE, STONE_AXE, IRON_AXE, WOOD_SHOVEL, STONE_SHOVEL, WOOD_HOE, STONE_HOE,
@@ -1039,7 +1041,7 @@
       }
 
       function setBlockWorld(x, y, z, b, wLevel, recordEdit, fromNet) {
-        if (y < 0 || y >= WORLD_H) return;
+        if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z) || y < 0 || y >= WORLD_H) return;
         const cx = floorDiv(x, CHUNK_SIZE), cz = floorDiv(z, CHUNK_SIZE);
         const key = chunkKey(cx, cz);
         const ch = chunks.get(key);
@@ -1247,12 +1249,12 @@
           }
         });
         drawTile(TILES.SAND, (c, ox, oy) =>fillNoise(ox, oy, ['#ebdba2', '#e4d597', '#f0e5b0', '#dccb8a', '#e6d698']));
-        // Gravel: gritty sandy-brown & cream crushed gravel (unmistakable vs Stone!)
+        // Gravel: fine cool-grey crushed stone pebbles (blends naturally with stone mountains!)
         drawTile(TILES.GRAVEL, (c, ox, oy) =>{
-          fillNoise(ox, oy, ['#9c8672', '#826e5c', '#b5a08b', '#705e4f', '#c7b49e', '#8f7b68']);
-          for (let i = 0; i < 18; i++) {
-            c.fillStyle = rng() < 0.5 ? '#d6c6b2' : '#57483c';
-            c.fillRect(ox + Math.floor(rng() * 15), oy + Math.floor(rng() * 15), 2, 1);
+          fillNoise(ox, oy, ['#7d8187', '#71757b', '#8b8f95', '#676b71', '#94989e', '#767a80']);
+          for (let i = 0; i < 28; i++) {
+            c.fillStyle = rng() < 0.5 ? '#a5a9af' : '#565a60';
+            c.fillRect(ox + Math.floor(rng() * 16), oy + Math.floor(rng() * 16), 1, 1);
           }
         });
         // Stone: smooth cool-grey horizontal strata (no harsh noisy speckles!)
@@ -1497,6 +1499,35 @@
           c.fillRect(ox, oy + 5, 16, 1); // Lid seam
           c.fillStyle = '#cbd5e1'; c.fillRect(ox + 7, oy + 4, 2, 4); // Iron latch
           c.fillStyle = '#475569'; c.fillRect(ox + 7, oy + 7, 2, 1);
+        });
+        drawTile(TILES.MOSSY_COBBLE, (c, ox, oy) =>{
+          c.fillStyle = '#3d4f38'; c.fillRect(ox, oy, 16, 16);
+          const stones = [
+            [0,0,7,4,'#7a8085'],[8,0,8,5,'#6b7075'],
+            [0,5,5,5,'#63686d'],[6,5,5,4,'#83888d'],[12,6,4,5,'#72777c'],
+            [0,11,6,5,'#7d8287'],[7,10,5,6,'#686d72'],[13,12,3,4,'#84898e']
+          ];
+          stones.forEach(([sx, sy, sw, sh, col]) =>{
+            c.fillStyle = col; c.fillRect(ox + sx, oy + sy, sw, sh);
+            c.fillStyle = '#9aa0a6'; c.fillRect(ox + sx, oy + sy, sw, 1);
+          });
+          const moss = ['#4d7c36', '#5e9442', '#3c6329', '#6ba64c'];
+          for (let i = 0; i < 36; i++) {
+            c.fillStyle = moss[i % moss.length];
+            c.fillRect(ox + Math.floor(rng() * 15), oy + Math.floor(rng() * 15), 2, 1);
+          }
+        });
+        drawTile(TILES.PODZOL_TOP, (c, ox, oy) =>{
+          fillNoise(ox, oy, ['#6b4c2e', '#5e4226', '#785636', '#4f3720', '#875e32']);
+          for (let i = 0; i < 16; i++) {
+            c.fillStyle = i % 2 === 0 ? '#96622b' : '#422d19';
+            c.fillRect(ox + Math.floor(rng() * 15), oy + Math.floor(rng() * 15), 2, 1);
+          }
+        });
+        drawTile(TILES.PODZOL_SIDE, (c, ox, oy) =>{
+          fillNoise(ox, oy, ['#865936', '#754c2c', '#94633d', '#6e4526']);
+          c.fillStyle = '#5e4226'; c.fillRect(ox, oy, 16, 3);
+          for (let px = 0; px < 16; px++) { if (rng() < 0.5) c.fillRect(ox + px, oy + 3, 1, 1); }
         });
         drawTile(TILES.CHEST_SIDE, (c, ox, oy) =>{
           fillNoise(ox, oy, ['#b07b3c', '#a37033', '#bc8544', '#96652c']);
@@ -2049,11 +2080,11 @@
         if (worldType === 'flat') return [1.06, 1.08, 0.96];
         const { temp, humid } = getClimate(wx, wz);
         const stops = [
-          { t: 0.22, c: [0.74, 0.88, 0.94] }, // Cold snowy taiga
-          { t: 0.36, c: [0.68, 0.84, 0.78] }, // Taiga (deep cool pine green)
+          { t: 0.22, c: [0.66, 0.84, 0.86] }, // Cold snowy taiga
+          { t: 0.35, c: [0.52, 0.78, 0.58] }, // Taiga (rich dark pine green!)
           { t: 0.50, c: [1.02, 1.08, 0.90] }, // Plains / Meadow (vibrant green)
-          { t: 0.64, c: [1.34, 1.04, 0.64] }, // Savanna (warm golden-olive)
-          { t: 0.78, c: [1.42, 1.06, 0.58] }  // Desert oasis edge
+          { t: 0.62, c: [1.48, 1.24, 0.44] }, // Savanna (warm golden-yellow!)
+          { t: 0.78, c: [1.54, 1.28, 0.38] }  // Desert / Dry Savanna
         ];
         let r = 1, g = 1, b = 1;
         if (temp <= stops[0].t) { [r, g, b] = stops[0].c; }
@@ -2121,7 +2152,7 @@
 
         let biome = 'meadow';
         if (cont < 0.36 && finalH < WATER_SEA_LEVEL) biome = 'ocean';
-        else if (riverVal < 0.028 && riverAllowed >0.4 && finalH <= WATER_SEA_LEVEL) biome = 'river';
+        else if (riverVal < 0.028 && riverAllowed >0.4 && finalH < WATER_SEA_LEVEL) biome = 'river';
         else if (cont < 0.398 && finalH >= WATER_SEA_LEVEL && finalH <= WATER_SEA_LEVEL + 1 && temp >= 0.32) biome = 'beach';
         else if (riverVal < 0.036 && riverAllowed >0.35 && finalH <= WATER_SEA_LEVEL + 1) biome = 'beach';
         else if (mntT >0.28 && finalH >= WATER_SEA_LEVEL + 10) biome = 'mountains';
@@ -2432,6 +2463,22 @@
           }
         }
 
+        if (type === 'tall_spruce') {
+          const th = 11 + Math.floor(rng() * 4);
+          for (let y = 1; y <= th; y++) putSolid(lx, h + y, lz, SPRUCE_WOOD);
+          const startLeaf = 4;
+          for (let ty = startLeaf; ty <= th + 1; ty++) {
+            const prog = (ty - startLeaf) / Math.max(1, th + 1 - startLeaf);
+            let rad = prog < 0.35 ? 2 : (prog < 0.78 ? 1 : 0);
+            if (ty % 2 === 1 && rad > 0) rad = Math.max(1, rad - 1);
+            for (let dx = -rad; dx <= rad; dx++) for (let dz = -rad; dz <= rad; dz++) {
+              if (rad === 2 && Math.abs(dx) === 2 && Math.abs(dz) === 2) continue;
+              put(lx + dx, h + ty, lz + dz, SPRUCE_LEAVES, 0);
+            }
+          }
+          put(lx, h + th + 2, lz, SPRUCE_LEAVES, 0);
+          return h + th + 2;
+        }
         if (type === 'spruce') {
           // 3 Spruce variations: tall taiga spire, wide pine, or classic conifer
           const style = Math.floor(rng() * 3);
@@ -2771,25 +2818,47 @@
               }
 
               if (y < h - 2) {
-                bArr[li] = STONE;
+                const gravelVein = valueNoise3D(wx * 0.028, y * 0.036, wz * 0.028, currentSeed + 5151);
+                bArr[li] = gravelVein > 0.72 ? GRAVEL : STONE;
               } else if (y < h) {
                 if (biome === 'desert' || biome === 'beach' || biome === 'ocean' || biome === 'river' || h <= WATER_SEA_LEVEL + 1) bArr[li] = SAND;
                 else if (biome === 'mountains' && h >= WATER_SEA_LEVEL + 10) bArr[li] = STONE;
                 else bArr[li] = DIRT;
               } else {
-                if (biome === 'ocean' || biome === 'river' || h < WATER_SEA_LEVEL) bArr[li] = r < 0.32 ? GRAVEL : SAND;
-                else if (biome === 'desert' || biome === 'beach') bArr[li] = SAND;
-                else if (biome === 'savanna') bArr[li] = GRASS;
-                else if (biome === 'taiga') bArr[li] = GRASS;
-                else if (biome === 'meadow') bArr[li] = MEADOW_GRASS;
+                const ditherR = hash2D(wx, wz, currentSeed + 712);
+                if (h < WATER_SEA_LEVEL) {
+                  const gvBed = valueNoise3D(wx * 0.028, y * 0.036, wz * 0.028, currentSeed + 5151);
+                  bArr[li] = gvBed > 0.67 ? GRAVEL : SAND;
+                } else if (biome === 'desert') {
+                  const desertEdge = smoothstep(0.67, 0.75, info.temp);
+                  bArr[li] = ditherR < desertEdge ? SAND : GRASS;
+                } else if (biome === 'beach') {
+                  bArr[li] = (h <= WATER_SEA_LEVEL || ditherR < 0.62) ? SAND : GRASS;
+                } else if (biome === 'savanna') {
+                  const savSand = smoothstep(0.66, 0.74, info.temp);
+                  bArr[li] = ditherR < savSand ? SAND : GRASS;
+                } else if (biome === 'taiga' || biome === 'forest' || biome === 'meadow') {
+                  const oldT = valueNoise2D(wx * 0.014, wz * 0.014, currentSeed + 711);
+                  const tempFade = smoothstep(0.425, 0.36, info.temp);
+                  const podProb = smoothstep(0.46, 0.66, oldT) * tempFade * 0.85;
+                  bArr[li] = ditherR < podProb ? PODZOL : (biome === 'meadow' ? MEADOW_GRASS : GRASS);
+                }
                 else if (biome === 'snow') {
                   bArr[li] = GRASS;
                   if (h + 1 < WORLD_H) { const sli = localIdx(lx, h + 1, lz); bArr[sli] = SNOW_LAYER; wArr[sli] = (h >= 54 ? 2 : 1); if (h + 1 >maxY) maxY = h + 1; }
                 } else if (biome === 'mountains') {
-                  if (h >= 51) {
-                    bArr[li] = STONE;
-                    if (h + 1 < WORLD_H) { const sli = localIdx(lx, h + 1, lz); bArr[sli] = SNOW_LAYER; wArr[sli] = (h >= 54 ? 2 : 1); if (h + 1 >maxY) maxY = h + 1; }
-                  } else if (h >= 43) bArr[li] = r < 0.25 ? GRAVEL : STONE;
+                  const mntSnowRegion = valueNoise2D(wx * 0.0055, wz * 0.0055, currentSeed + 744);
+                  const snowLine = 74 + Math.floor((1 - mntSnowRegion) * 16);
+                  if (h >= 56) {
+                    const gvM = valueNoise3D(wx * 0.028, y * 0.036, wz * 0.028, currentSeed + 5151);
+                    bArr[li] = (gvM > 0.72 && h < snowLine) ? GRAVEL : STONE;
+                    if (mntSnowRegion >= 0.44 && h >= snowLine && h + 1 < WORLD_H) {
+                      const sli = localIdx(lx, h + 1, lz);
+                      bArr[sli] = SNOW_LAYER;
+                      wArr[sli] = (h >= snowLine + 7 ? 2 : 1);
+                      if (h + 1 > maxY) maxY = h + 1;
+                    }
+                  } else if (h >= 47) { const gvM2 = valueNoise3D(wx * 0.028, y * 0.036, wz * 0.028, currentSeed + 5151); bArr[li] = gvM2 > 0.72 ? GRAVEL : STONE; }
                   else bArr[li] = GRASS;
                 } else {
                   bArr[li] = (biome === 'beach' && h <= WATER_SEA_LEVEL + 1) ? SAND : GRASS;
@@ -2890,7 +2959,7 @@
 
               const varRoll = hash2D(wx + 19, wz - 13, currentSeed + 707);
               let treeType = 'oak';
-              if (biome === 'snow' || biome === 'taiga') treeType = 'spruce';
+              if (biome === 'snow') treeType = 'spruce'; else if (biome === 'taiga') treeType = (valueNoise2D(wx * 0.014, wz * 0.014, currentSeed + 711) > 0.54) ? 'tall_spruce' : 'spruce';
               else if (biome === 'savanna') treeType = 'acacia';
               else if (biome === 'forest') {
                 if (varRoll < 0.30) treeType = 'birch';
@@ -2903,6 +2972,20 @@
                 else treeType = 'oak';
               }
 
+              if (biome === 'taiga' && treeType === 'tall_spruce' && lx >= 2 && lx <= CHUNK_SIZE - 3 && lz >= 2 && lz <= CHUNK_SIZE - 3 && hash2D(wx + 41, wz - 29, currentSeed + 713) < 0.14) {
+                for (let bx = -1; bx <= 1; bx++) for (let bz = -1; bz <= 1; bz++) for (let by = 0; by <= 2; by++) {
+                  if (by === 2 && (Math.abs(bx) + Math.abs(bz) === 2)) continue;
+                  if (by === 0 && Math.abs(bx) === 1 && Math.abs(bz) === 1 && hash3D(wx + bx, h + by, wz + bz, currentSeed + 714) < 0.45) continue;
+                  const ty = h + by;
+                  if (ty >= 1 && ty < WORLD_H) {
+                    const bPick = hash3D(wx + bx, ty, wz + bz, currentSeed + 715) < 0.72 ? MOSSY_COBBLESTONE : COBBLESTONE;
+                    bArr[localIdx(lx + bx, ty, lz + bz)] = bPick;
+                    wArr[localIdx(lx + bx, ty, lz + bz)] = 0;
+                    if (ty > maxY) maxY = ty;
+                  }
+                }
+                continue;
+              }
               const topY = placeTreeInChunk(bArr, wArr, lx, h, lz, treeType, biome === 'snow', Math.imul(wx, 73856093) ^ Math.imul(wz, 19349663) ^ currentSeed);
               if (topY >maxY) maxY = Math.min(WORLD_H - 1, topY);
             }
@@ -3749,6 +3832,14 @@
 
         const eps = 0.004, tileU = 1 / ATLAS_COLS, tileV = 1 / ATLAS_ROWS;
         const wx0 = ch.cx * CHUNK_SIZE, wz0 = ch.cz * CHUNK_SIZE;
+        const grassTintGrid = new Float32Array(17 * 17 * 3);
+        for (let gz = 0; gz <= CHUNK_SIZE; gz++) {
+          for (let gx = 0; gx <= CHUNK_SIZE; gx++) {
+            const gt = getSmoothGrassTint(wx0 + gx, wz0 + gz);
+            const gi = (gz * 17 + gx) * 3;
+            grassTintGrid[gi] = gt[0]; grassTintGrid[gi + 1] = gt[1]; grassTintGrid[gi + 2] = gt[2];
+          }
+        }
 
         for (let y = 0; y <= ch.maxY; y++) {
           for (let lz = 0; lz < CHUNK_SIZE; lz++) {
@@ -4044,7 +4135,7 @@
               if (b === KELP || b === SEAGRASS || b === TALL_GRASS || b === SUGARCANE || b === WHEAT_CROP || b === CARROT_CROP || b === POTATO_CROP || b === BEETROOT_CROP) {
                 const isKelpTop = (b === KELP) && (fastGet(lx, y + 1, lz) !== KELP);
                 const isCrop = (b === WHEAT_CROP || b === CARROT_CROP || b === POTATO_CROP || b === BEETROOT_CROP);
-                const tile = (b === KELP) ? (isKelpTop ? TILES.KELP_TOP : TILES.KELP) : (b === SEAGRASS ? TILES.SEAGRASS : (b === SUGARCANE ? TILES.SUGARCANE : (isCrop ? def.tiles.side : TILES.TALL_GRASS)));
+                const tile = (b === KELP) ? (isKelpTop ? TILES.KELP_TOP : TILES.KELP) : (b === SEAGRASS ? TILES.SEAGRASS : (b === SUGARCANE ? TILES.SUGARCANE : (isCrop ? BLOCKS[b].tiles.side : TILES.TALL_GRASS)));
                 const tCol = tile % ATLAS_COLS, tRow = Math.floor(tile / ATLAS_COLS);
                 const u0 = tCol * tileU + eps, u1 = (tCol + 1) * tileU - eps;
                 const v1 = 1 - tRow * tileV - eps, v0 = 1 - (tRow + 1) * tileV + eps;
@@ -4190,8 +4281,8 @@
                   const vBL = isGlow ? 1.0 : fastSmoothBL(lx, y, lz, face, c);
                   sCol.push((isGlow || def.slab >0) ? 1.0 : fastAO(lx, y, lz, face, c), vBL, sl);
                   if (applyBiomeTint) {
-                    const vt = getSmoothGrassTint(wx + corner[0], wz + corner[2]);
-                    sTint.push(vt[0] + gVar, vt[1] + gVar, vt[2] + gVar * 0.6);
+                    const gi = ((lz + corner[2]) * 17 + (lx + corner[0])) * 3;
+                    sTint.push(grassTintGrid[gi] + gVar, grassTintGrid[gi + 1] + gVar, grassTintGrid[gi + 2] + gVar * 0.6);
                   } else {
                     sTint.push(tintRGB[0], tintRGB[1], tintRGB[2]);
                   }
@@ -4243,15 +4334,20 @@
           ch.waterMesh = new THREE.Mesh(geo, waterMaterial); ch.waterMesh.renderOrder = 2;
           scene.add(ch.waterMesh);
         }
+        ch.meshed = true;
       }
 
-      function updateInfiniteChunks(maxGenPerFrame, maxMeshPerFrame) {
+      function updateInfiniteChunks(maxGenPerFrame, maxMeshPerFrame, timeBudgetMs) {
+        const tStart = performance.now();
+        const budget = timeBudgetMs || 8.0;
         const pcx = floorDiv(Math.floor(player.x), CHUNK_SIZE);
         const pcz = floorDiv(Math.floor(player.z), CHUNK_SIZE);
         const unloadDist = renderDistance + 2;
         chunks.forEach((ch, key) =>{
           if (Math.abs(ch.cx - pcx) >unloadDist || Math.abs(ch.cz - pcz) >unloadDist) {
             disposeChunkMeshes(ch); chunks.delete(key); dirtyChunkKeys.delete(key);
+          } else if (!ch.meshed && !dirtyChunkKeys.has(key)) {
+            dirtyChunkKeys.add(key);
           }
         });
         let generated = 0;
@@ -4263,6 +4359,7 @@
               if (!chunks.has(chunkKey(cx, cz))) {
                 try { generateChunk(cx, cz); } catch (e) { console.error('Chunk gen error:', e); }
                 generated++;
+                if (generated >= 1 && (performance.now() - tStart) > budget * 0.55) break;
               }
             }
           }
@@ -4275,6 +4372,7 @@
           });
           let built = 0;
           for (let i = 0; i < sorted.length && built < maxMeshPerFrame; i++) {
+            if (built >= 1 && (performance.now() - tStart) > budget) break;
             const key = sorted[i]; dirtyChunkKeys.delete(key);
             const ch = chunks.get(key);
             if (ch) {
@@ -5136,7 +5234,7 @@
           const m = mobs[i];
           const tgt = getNearestPlayerTo(m.x, m.z);
           const dxP = tgt.x - m.x, dzP = tgt.z - m.z, distSq = tgt.distSq;
-          if (distSq >95 * 95) { disposeMobMesh(m.mesh); mobs.splice(i, 1); continue; }
+          if (!Number.isFinite(m.x) || !Number.isFinite(m.y) || !Number.isFinite(m.z) || m.y < -5 || distSq >95 * 95) { disposeMobMesh(m.mesh); mobs.splice(i, 1); continue; }
           if (m.species === 'cod' || m.species === 'salmon') {
             const inWater = getBlock(Math.floor(m.x), Math.floor(m.y + 0.15), Math.floor(m.z)) === WATER;
             m.stateTimer -= dt;
@@ -5846,8 +5944,8 @@
         }
 
         scene.background = skyColor;
-        const fogFar = currentDimension === 'nether' ? 76 : Math.max(96, renderDistance * CHUNK_SIZE * 0.96);
-        const fogNear = currentDimension === 'nether' ? 18 : fogFar * 0.48;
+        const fogFar = currentDimension === 'nether' ? 76 : Math.max(64, renderDistance * CHUNK_SIZE * 0.98);
+        const fogNear = currentDimension === 'nether' ? 18 : fogFar * 0.72;
 
         sharedUniforms.uSkyColor.value.copy(skyColor);
         sharedUniforms.uFogColor.value.copy(skyColor);
@@ -6508,7 +6606,7 @@
         stick: STICK, палка: STICK, sugar: SUGAR, сахар: SUGAR, paper: PAPER, бумага: PAPER, leather: LEATHER, кожа: LEATHER, book: BOOK, книга: BOOK, seagrass: SEAGRASS, cod: RAW_COD, треска: RAW_COD, salmon: RAW_SALMON, лосось: RAW_SALMON, bread: BREAD, хлеб: BREAD, wheat: WHEAT, пшеница: WHEAT, seeds: WHEAT_SEEDS, семена: WHEAT_SEEDS, carrot: CARROT, морковь: CARROT, potato: POTATO, картофель: POTATO, beetroot: BEETROOT, свекла: BEETROOT, raw_meat: RAW_MEAT, мясо: RAW_MEAT, cooked_meat: COOKED_MEAT, стейк: COOKED_MEAT, apple: APPLE, яблоко: APPLE,
         wood_pickaxe: WOOD_PICKAXE, stone_pickaxe: STONE_PICKAXE, iron_pickaxe: IRON_PICKAXE, diamond_pickaxe: DIAMOND_PICKAXE, алмазная_кирка: DIAMOND_PICKAXE,
         wood_axe: WOOD_AXE, stone_axe: STONE_AXE, iron_axe: IRON_AXE,
-        wood_shovel: WOOD_SHOVEL, stone_shovel: STONE_SHOVEL, лопата: STONE_SHOVEL, wood_hoe: WOOD_HOE, stone_hoe: STONE_HOE, мотыга: STONE_HOE, bookshelf: BOOKSHELF, полка: BOOKSHELF, sugarcane: SUGARCANE, тростник: SUGARCANE, farmland: FARMLAND, пашня: FARMLAND, path: DIRT_PATH, тропинка: DIRT_PATH,
+        wood_shovel: WOOD_SHOVEL, stone_shovel: STONE_SHOVEL, лопата: STONE_SHOVEL, wood_hoe: WOOD_HOE, stone_hoe: STONE_HOE, мотыга: STONE_HOE, bookshelf: BOOKSHELF, полка: BOOKSHELF, sugarcane: SUGARCANE, тростник: SUGARCANE, farmland: FARMLAND, пашня: FARMLAND, path: DIRT_PATH, тропинка: DIRT_PATH, podzol: PODZOL, подзол: PODZOL, mossy_cobblestone: MOSSY_COBBLESTONE, замшелый_булыжник: MOSSY_COBBLESTONE,
         wood_sword: WOOD_SWORD, stone_sword: STONE_SWORD, iron_sword: IRON_SWORD, diamond_sword: DIAMOND_SWORD,
         nether: NETHERRACK, незерак: NETHERRACK, flint: FLINT_STEEL, огниво: FLINT_STEEL, diorite: DIORITE, диорит: DIORITE, stonecutter: STONECUTTER, камнерез: STONECUTTER, fence: WOOD_FENCE, забор: WOOD_FENCE, wall: STONE_WALL, стена: STONE_WALL, shears: SHEARS, ножницы: SHEARS, bow: BOW, лук: BOW, arrow: ARROW, стрела: ARROW,
         iron_helmet: IRON_HELMET, iron_chest: IRON_CHEST, iron_legs: IRON_LEGS, iron_boots: IRON_BOOTS,
@@ -6685,7 +6783,7 @@
           if (data.player.nick) { player.nick = data.player.nick; document.getElementById('nick-input').value = player.nick; }
         }
         player.vx = 0; player.vy = 0; player.vz = 0; player.dead = false;
-        updateInfiniteChunks(49, 49);
+        updateInfiniteChunks(64, 64, 160);
         updateDayNight(0);
         renderHotbar(); updateSurvivalUI();
         worldStarted = true;
@@ -6901,7 +6999,7 @@
               }));
             });
           }
-          updateInfiniteChunks(49, 49);
+          updateInfiniteChunks(64, 64, 160);
           placePlayerAtSpawn();
           if (Array.isArray(msg.mobs)) applyMobSyncPacket(msg.mobs);
           if (Array.isArray(msg.drops)) {
@@ -7013,6 +7111,13 @@
         }
       }
 
+      if (typeof Peer === 'undefined') {
+        try {
+          const fb = document.createElement('script');
+          fb.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+          document.head.appendChild(fb);
+        } catch (_) {}
+      }
       const NET_ICE_CONFIG = {
         iceServers: [
           { urls: 'stun:stun.sipnet.ru:3478' },
@@ -8025,7 +8130,7 @@
         resetInventory();
         player.hp = player.maxHp; player.hunger = player.maxHunger; player.air = player.maxAir; player.dead = false; player.flyMode = player.spectator;
         timeOfDay = 0.24;
-        updateInfiniteChunks(49, 49);
+        updateInfiniteChunks(64, 64, 160);
         placePlayerAtSpawn();
         spawnMobsAroundPlayer();
         worldStarted = true;
@@ -8067,6 +8172,7 @@
         if (rSlider) rSlider.value = String(renderDistance);
         const rVal = document.getElementById('set-render-val');
         if (rVal) rVal.textContent = `${renderDistance} чанков`;
+        updateDayNight(0);
         const bSm = document.getElementById('btn-toggle-smooth');
         if (bSm) { bSm.classList.toggle('on', smoothLighting); bSm.textContent = smoothLighting ? 'ВКЛ' : 'ВЫКЛ'; }
         const bSh = document.getElementById('btn-toggle-shadows');
@@ -8092,8 +8198,10 @@
       });
 
       document.getElementById('set-render').addEventListener('input', (e) =>{
-        renderDistance = parseInt(e.target.value, 10);
+        renderDistance = Math.max(4, Math.min(12, parseInt(e.target.value, 10) || 6));
         document.getElementById('set-render-val').textContent = `${renderDistance} чанков`;
+        updateDayNight(0);
+        if (worldStarted) updateInfiniteChunks(24, 32, 45);
       });
       document.getElementById('set-daylen').addEventListener('change', (e) =>{ dayCycleSeconds = parseInt(e.target.value, 10); });
       document.getElementById('set-timeofday').addEventListener('change', (e) =>{ timeOfDay = parseFloat(e.target.value); updateDayNight(0); });
@@ -8345,7 +8453,7 @@
         chunkEdits.clear();
         dimEdits[currentDimension].forEach((m, k) => chunkEdits.set(k, m));
         const px = Math.floor(player.x), pz = Math.floor(player.z);
-        updateInfiniteChunks(49, 49);
+        updateInfiniteChunks(64, 64, 160);
         let foundPortal = null;
         for (let r = 0; r <= 7 && !foundPortal; r++) {
           for (let dx = -r; dx <= r && !foundPortal; dx++) {
@@ -8651,7 +8759,7 @@
         }
 
         // Still finish streaming chunks gently even on menu so background looks full
-        updateInfiniteChunks(4, 10);
+        updateInfiniteChunks(2, 6, 7.5);
 
         const hit = (!modalOpen) ? raycastBlock(6.5) : null;
         if (hit && !paused) {
@@ -8713,7 +8821,7 @@
       window.addEventListener('resize', handleResize);
 
       window.onload = function () {
-        updateInfiniteChunks(49, 49);
+        updateInfiniteChunks(64, 64, 160);
         placePlayerAtSpawn();
         spawnMobsAroundPlayer();
         setGameMode(true);
