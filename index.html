@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Майнкрафт — ПК-версия в браузере</title>
+  <link rel="icon" href="data:,">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -77,7 +78,7 @@
     /* In-Game Chat & Commands (T or /) */
     #chat-box {
       position: fixed; left: 12px; bottom: 130px; width: 420px; max-width: calc(100vw - 24px);
-      z-index: 30; pointer-events: none; display: flex; flex-direction: column; gap: 6px;
+      z-index: 60; pointer-events: none; display: flex; flex-direction: column; gap: 6px;
     }
     #chat-log {
       display: flex; flex-direction: column; gap: 3px; max-height: 210px; overflow-y: auto;
@@ -109,7 +110,7 @@
       background: rgba(15, 23, 42, 0.92); color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.2); padding: 7px 16px;
       border-radius: 999px; font-size: 13px; font-weight: 500; pointer-events: none;
-      opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 35;
+      opacity: 0; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 200;
       white-space: nowrap; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
     #toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -1911,6 +1912,7 @@
         if (!pool) {
           pool = [];
           for (let i = 0; i < 3; i++) {
+            if (wikiFailedFiles.size >= 3) return [];
             const a = new Audio(WIKI_SOUND_BASE + fname);
             a.preload = 'auto';
             a.onerror = () =>{ wikiFailedFiles.add(fname); };
@@ -1931,13 +1933,16 @@
       }
 
       function playSound(type, isPlace) {
+        if (masterVolume <= 0.001) return;
+        if (wikiFailedFiles.size >= 3) { playSynthSound(type, isPlace); return; }
         preloadCoreWikiSounds();
         const list = WIKI_SOUNDS[type] || WIKI_SOUNDS.grass;
         const distAtten = (typeof isPlace === 'number') ? isPlace : 1.0;
-        if (!list || list.length === 0 || masterVolume <= 0.001) return;
+        if (!list || list.length === 0) { playSynthSound(type, isPlace); return; }
         const fname = list[Math.floor(Math.random() * list.length)];
+        if (wikiFailedFiles.has(fname)) { playSynthSound(type, isPlace); return; }
         const pool = getWikiPool(fname);
-        if (!pool || pool.length === 0) return;
+        if (!pool || pool.length === 0) { playSynthSound(type, isPlace); return; }
         const el = pool.find(a => a.readyState >= 2 && (a.paused || a.ended))
                 || pool.find(a => a.paused || a.ended)
                 || pool[0];
@@ -1946,8 +1951,8 @@
           el.volume = Math.max(0, Math.min(1, masterVolume * distAtten * 0.85));
           el.playbackRate = (isPlace === true ? 0.82 : 0.94) + Math.random() * 0.14;
           const p = el.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (_) {}
+          if (p && typeof p.catch === 'function') p.catch(() => { wikiFailedFiles.add(fname); playSynthSound(type, isPlace); });
+        } catch (_) { playSynthSound(type, isPlace); }
       }
 
       function playSynthSound(type, isPlace) {
@@ -7209,7 +7214,14 @@
           });
         });
         peer.on('error', (err) =>{
-          addChatMsg('Ошибка сети: ' + (err.type || err.message), 'err');
+          const msg = String(err.type || err.message || err);
+          if (msg.includes('socket') || msg.includes('server') || msg.includes('403') || msg.includes('network')) {
+            addChatMsg('Сервер PeerJS заблокирован (403). Откройте Меню → Онлайн → "Прямой P2P для РФ" (работает без сервера!).', 'err');
+            showToast('Используйте "Прямой P2P для РФ" во вкладке Онлайн!');
+            leaveOnlineRoom();
+          } else {
+            addChatMsg('Ошибка сети: ' + msg, 'err');
+          }
         });
       }
 
@@ -7236,7 +7248,12 @@
           clientConn.on('error', (e) =>addChatMsg('Не удалось подключиться: ' + e, 'err'));
         });
         peer.on('error', (err) =>{
-          addChatMsg('Комната не найдена или ошибка сети: ' + (err.type || err.message), 'err');
+          const msg = String(err.type || err.message || err);
+          if (msg.includes('socket') || msg.includes('server') || msg.includes('403') || msg.includes('network')) {
+            addChatMsg('Сервер PeerJS заблокирован (403). Используйте "Прямой P2P для РФ" во вкладке Онлайн!', 'err');
+          } else {
+            addChatMsg('Комната не найдена или ошибка сети: ' + msg, 'err');
+          }
           leaveOnlineRoom();
         });
       }
